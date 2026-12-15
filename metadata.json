@@ -1,0 +1,6 @@
+{
+  "name": "EpiBulletin Generator — BKK Kelas I Balikpapan",
+  "description": "Aplikasi penyusunan, visualisasi data epidemiologi otomatis, dan ekspor Buletin Epidemiologi Mingguan A4 sesuai standar identitas visual Kementerian Kesehatan RI — BKK Kelas I Balikpapan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
