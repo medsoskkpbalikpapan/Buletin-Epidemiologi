@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidBulletinSummary(summary) {
+      return summary is map &&
+        summary.keys().hasAll([
+          'kapalIntlDatang',
+          'kapalDomestikBerangkat',
+          'kapalIntlBerangkat',
+          'pesawatIntl',
+          'pesawatDomestik',
+          'totalOrang',
+          'sshpMerah',
+          'jenazah',
+          'spesimen',
+          'vektorAktifCount',
+          'ispaKaltimMingguIni',
+          'ispaBalikpapanMingguIni',
+          'mbgKeracunan'
+        ]) &&
+        summary.keys().hasOnly([
+          'kapalIntlDatang',
+          'kapalDomestikBerangkat',
+          'kapalIntlBerangkat',
+          'pesawatIntl',
+          'pesawatDomestik',
+          'totalOrang',
+          'sshpMerah',
+          'jenazah',
+          'spesimen',
+          'vektorAktifCount',
+          'ispaKaltimMingguIni',
+          'ispaBalikpapanMingguIni',
+          'mbgKeracunan'
+        ]) &&
+        summary.kapalIntlDatang is number &&
+        summary.kapalDomestikBerangkat is number &&
+        summary.kapalIntlBerangkat is number &&
+        summary.pesawatIntl is number &&
+        summary.pesawatDomestik is number &&
+        summary.totalOrang is number &&
+        summary.sshpMerah is number &&
+        summary.jenazah is number &&
+        summary.spesimen is number &&
+        summary.vektorAktifCount is number &&
+        summary.ispaKaltimMingguIni is number &&
+        summary.ispaBalikpapanMingguIni is number &&
+        summary.mbgKeracunan is number;
+    }
+
+    function isValidArchivedBulletin(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'weekNumber',
+          'year',
+          'dateRange',
+          'theme',
+          'summary',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'weekNumber',
+          'year',
+          'dateRange',
+          'theme',
+          'summary',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 200 &&
+        data.weekNumber is int &&
+        data.weekNumber >= 1 &&
+        data.weekNumber <= 53 &&
+        data.year is string &&
+        data.year.size() >= 4 &&
+        data.year.size() <= 10 &&
+        data.dateRange is string &&
+        data.dateRange.size() >= 1 &&
+        data.dateRange.size() <= 120 &&
+        data.theme is string &&
+        data.theme.size() >= 1 &&
+        data.theme.size() <= 40 &&
+        isValidBulletinSummary(data.summary) &&
+        data.data is map &&
+        data.data.keys().hasAll(['meta', 'rubricA', 'rubricB', 'rubricC', 'rubricD', 'rubricE', 'rubricF']) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /bulletins/{bulletinId} {
+      allow get: if isSignedIn() && isValidId(bulletinId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(bulletinId) &&
+        isValidArchivedBulletin(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(bulletinId) &&
+        isValidArchivedBulletin(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'weekNumber',
+          'year',
+          'dateRange',
+          'theme',
+          'summary',
+          'data',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(bulletinId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

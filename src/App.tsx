@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   FileText,
   Ship,
@@ -12,10 +12,25 @@ import {
   RotateCcw,
   Eye,
   Edit3,
+  Archive,
+  Save,
+  ArrowLeft,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
 import { BulletinData } from "./types/bulletin";
 import { DEFAULT_BULLETIN_DATA, normalizeRubricD } from "./data/defaultBulletin";
+import { auth, googleProvider } from "./firebase";
+import {
+  ArchivedBulletinRecord,
+  deleteCloudBulletin,
+  deleteLocalArchive,
+  loadCloudBulletins,
+  loadLocalArchives,
+  saveCloudBulletin,
+  saveLocalArchive,
+  syncLocalArchivesToCloud,
+} from "./utils/bulletinArchive";
 import { CoverEditor } from "./components/editors/CoverEditor";
 import { RubricAEditor } from "./components/editors/RubricAEditor";
 import { RubricBEditor } from "./components/editors/RubricBEditor";
@@ -23,6 +38,7 @@ import { RubricCDEditor } from "./components/editors/RubricCDEditor";
 import { RubricEEditor } from "./components/editors/RubricEEditor";
 import { RubricFEditor } from "./components/editors/RubricFEditor";
 import { BulletinPreview } from "./components/BulletinPreview";
+import { ArchiveAndRecapView } from "./components/ArchiveAndRecapView";
 import {
   MaritimeShipBannerSvg,
   AviationPlaneBannerSvg,
@@ -70,10 +86,22 @@ export default function App() {
     return DEFAULT_BULLETIN_DATA;
   });
 
-  const [mode, setMode] = useState<"editor" | "preview">("editor");
+  const [mode, setMode] = useState<"editor" | "preview" | "archive">("editor");
   const [activeSection, setActiveSection] = useState<EditorSection>("cover");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [archives, setArchives] = useState<ArchivedBulletinRecord[]>(() =>
+    loadLocalArchives()
+  );
+  const [localUnsyncedCount, setLocalUnsyncedCount] = useState<number>(
+    () => loadLocalArchives().length
+  );
+  const [archivesLoading, setArchivesLoading] = useState(false);
+  const [archiveSaving, setArchiveSaving] = useState(false);
+  const [previewArchiveRecord, setPreviewArchiveRecord] =
+    useState<ArchivedBulletinRecord | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -83,6 +111,43 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setStatusMessage(msg);
+    setTimeout(() => setStatusMessage(null), 4000);
+  }, []);
+
+  const refreshArchives = useCallback(async () => {
+    setArchivesLoading(true);
+    try {
+      const localItems = loadLocalArchives();
+      setLocalUnsyncedCount(localItems.length);
+      if (user) {
+        const cloudItems = await loadCloudBulletins(user.uid);
+        setArchives(cloudItems);
+      } else {
+        setArchives(localItems);
+      }
+    } catch {
+      showToast("Gagal memuat daftar arsip cloud. Menampilkan arsip lokal sementara.");
+      setArchives(loadLocalArchives());
+    } finally {
+      setArchivesLoading(false);
+    }
+  }, [user, showToast]);
+
+  useEffect(() => {
+    if (!authReady) return;
+    void refreshArchives();
+  }, [authReady, user, refreshArchives]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
@@ -90,9 +155,111 @@ export default function App() {
     }
   }, [data]);
 
-  const showToast = (msg: string) => {
-    setStatusMessage(msg);
-    setTimeout(() => setStatusMessage(null), 3200);
+  const handleSignInGoogle = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      showToast("Berhasil masuk dengan akun Google.");
+    } catch {
+      showToast("Masuk dengan Google dibatalkan atau gagal.");
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      showToast("Keluar dari akun Google.");
+    } catch {
+      showToast("Gagal keluar dari akun Google.");
+    }
+  };
+
+  const handleSaveToArchive = async (asNewCopy = false) => {
+    setArchiveSaving(true);
+    try {
+      if (user) {
+        const res = await saveCloudBulletin(user.uid, data, { asNewCopy });
+        await refreshArchives();
+        if (res.photosTrimmed) {
+          showToast(
+            `Edisi Minggu ${data.meta.weekNumber} tersimpan ke Arsip Cloud (lampiran foto besar dilepas agar sesuai batas dokumen).`
+          );
+        } else {
+          showToast(
+            `Edisi Minggu ${data.meta.weekNumber} (${data.meta.year}) berhasil disimpan ke Arsip Cloud.`
+          );
+        }
+      } else {
+        const nextLocal = saveLocalArchive(data, { asNewCopy });
+        setArchives(nextLocal);
+        setLocalUnsyncedCount(nextLocal.length);
+        showToast(
+          `Edisi Minggu ${data.meta.weekNumber} (${data.meta.year}) tersimpan ke Arsip Lokal.`
+        );
+      }
+    } catch {
+      showToast("Gagal menyimpan edisi buletin ke Arsip Cloud. Silakan coba lagi.");
+    } finally {
+      setArchiveSaving(false);
+    }
+  };
+
+  const handleSyncLocalToCloud = async () => {
+    if (!user) return;
+    setArchiveSaving(true);
+    try {
+      const res = await syncLocalArchivesToCloud(user.uid);
+      await refreshArchives();
+      showToast(
+        `${res.syncedCount} edisi arsip lokal berhasil disinkronkan ke Cloud.`
+      );
+    } catch {
+      showToast("Sebagian atau seluruh arsip lokal gagal disinkronkan ke Cloud.");
+    } finally {
+      setArchiveSaving(false);
+    }
+  };
+
+  const handleDeleteArchive = async (record: ArchivedBulletinRecord) => {
+    try {
+      if (record.source === "cloud" && user) {
+        await deleteCloudBulletin(record.id);
+        await refreshArchives();
+      } else {
+        const nextLocal = deleteLocalArchive(record.id);
+        setArchives(nextLocal);
+        setLocalUnsyncedCount(nextLocal.length);
+      }
+      showToast(`${record.title} dihapus dari arsip.`);
+    } catch {
+      showToast(`Gagal menghapus ${record.title} dari arsip.`);
+    }
+  };
+
+  const handleLoadArchiveToEditor = (record: ArchivedBulletinRecord) => {
+    setData({
+      ...record.data,
+      rubricD: normalizeRubricD(record.data.rubricD),
+    });
+    setPreviewArchiveRecord(null);
+    setMode("editor");
+    showToast(`${record.title} dimuat ke Editor Rubrik.`);
+  };
+
+  const triggerPdfPrintWithTitle = (weekNumber: number, year: string, delayMs: number) => {
+    const prevTitle = document.title;
+    document.title = `Buletin_Epidemiologi_M${weekNumber}_${year}_BKK_Balikpapan`;
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        document.title = prevTitle;
+      }, 500);
+    }, delayMs);
+  };
+
+  const handleDownloadArchivePdf = (record: ArchivedBulletinRecord) => {
+    setPreviewArchiveRecord(record);
+    setMode("preview");
+    triggerPdfPrintWithTitle(record.weekNumber, record.year, 650);
   };
 
   const handleSyncDaysToCharts = (days: string[]) => {
@@ -179,11 +346,12 @@ export default function App() {
   };
 
   const handlePrintPdf = () => {
+    const activeDoc = previewArchiveRecord ? previewArchiveRecord.data : data;
     if (mode !== "preview") {
       setMode("preview");
-      setTimeout(() => window.print(), 350);
+      triggerPdfPrintWithTitle(activeDoc.meta.weekNumber, activeDoc.meta.year, 450);
     } else {
-      window.print();
+      triggerPdfPrintWithTitle(activeDoc.meta.weekNumber, activeDoc.meta.year, 50);
     }
   };
 
@@ -207,17 +375,20 @@ export default function App() {
       )}
 
       {/* Top Navigation Bar (3-zone contract, hidden on print) */}
-      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-8">
+      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-6">
         {/* Zone 1: Wordmark */}
         <div className="font-display font-bold text-lg tracking-tight text-[#0B2D48] whitespace-nowrap shrink-0">
           EpiBulletin BKK Balikpapan
         </div>
 
         {/* Zone 2: Clean text mode links */}
-        <nav className="flex items-center gap-6 text-sm font-medium">
+        <nav className="flex items-center gap-5 text-sm font-medium overflow-x-auto">
           <button
             type="button"
-            onClick={() => setMode("editor")}
+            onClick={() => {
+              setPreviewArchiveRecord(null);
+              setMode("editor");
+            }}
             className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               mode === "editor"
                 ? "border-[#008080] text-[#008080] font-semibold"
@@ -230,7 +401,10 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setMode("preview")}
+            onClick={() => {
+              setPreviewArchiveRecord(null);
+              setMode("preview");
+            }}
             className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               mode === "preview"
                 ? "border-[#008080] text-[#008080] font-semibold"
@@ -243,8 +417,34 @@ export default function App() {
 
           <button
             type="button"
+            onClick={() => {
+              setPreviewArchiveRecord(null);
+              setMode("archive");
+            }}
+            className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              mode === "archive"
+                ? "border-[#008080] text-[#008080] font-semibold"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Archive className="w-4 h-4" />
+            Arsip & Rekap ({archives.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleSaveToArchive(false)}
+            disabled={archiveSaving}
+            className="hidden lg:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-[#006652] hover:text-[#008080] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          >
+            <Save className="w-4 h-4" />
+            Simpan ke Arsip
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportJson}
-            className="hidden md:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             Simpan JSON
@@ -253,7 +453,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="hidden md:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Upload className="w-4 h-4" />
             Muat JSON
@@ -347,9 +547,18 @@ export default function App() {
 
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
               <div className="text-xs font-semibold text-[#0B2D48]">
-                Template & Cadangan Data
+                Arsip & Cadangan Data
               </div>
               <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={archiveSaving}
+                  onClick={() => void handleSaveToArchive(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#008080] text-white text-xs font-semibold hover:bg-[#006666] disabled:opacity-60 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  Simpan Edisi ke Arsip
+                </button>
                 <button
                   type="button"
                   onClick={handleExportJson}
@@ -411,15 +620,79 @@ export default function App() {
             </motion.div>
           </main>
         </div>
-      ) : (
-        <main className="flex-1 max-w-[1100px] w-full mx-auto p-4 sm:p-6">
+      ) : mode === "archive" ? (
+        <main className="flex-1 max-w-[1280px] w-full mx-auto p-4 sm:p-6">
           <motion.div
-            key="preview-mode"
+            key="archive-mode"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+          >
+            <ArchiveAndRecapView
+              currentData={data}
+              archives={archives}
+              localUnsyncedCount={localUnsyncedCount}
+              loading={archivesLoading}
+              saving={archiveSaving}
+              user={user}
+              authReady={authReady}
+              onSignInGoogle={() => void handleSignInGoogle()}
+              onSignOut={() => void handleSignOut()}
+              onRefresh={() => void refreshArchives()}
+              onSaveCurrent={(asNewCopy) => void handleSaveToArchive(asNewCopy)}
+              onSyncLocalToCloud={() => void handleSyncLocalToCloud()}
+              onDeleteArchive={(rec) => void handleDeleteArchive(rec)}
+              onLoadToEditor={handleLoadArchiveToEditor}
+              onDownloadArchivePdf={handleDownloadArchivePdf}
+            />
+          </motion.div>
+        </main>
+      ) : (
+        <main className="flex-1 max-w-[1100px] w-full mx-auto p-4 sm:p-6 space-y-4">
+          {previewArchiveRecord && (
+            <div className="no-print bg-amber-50 border border-amber-300 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-amber-950">
+                <span className="font-bold">Pratinjau Arsip:</span>{" "}
+                {previewArchiveRecord.title} ({previewArchiveRecord.dateRange})
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewArchiveRecord(null);
+                    setMode("archive");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-[#0B2D48] hover:bg-amber-100 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Kembali ke Arsip
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLoadArchiveToEditor(previewArchiveRecord)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2D48] text-white text-xs font-semibold hover:bg-[#143d5e] cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  Buka di Editor
+                </button>
+              </div>
+            </div>
+          )}
+
+          <motion.div
+            key={previewArchiveRecord ? `archive-${previewArchiveRecord.id}` : "preview-mode"}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: "easeOut" }}
           >
-            <BulletinPreview data={data} onChange={setData} />
+            <BulletinPreview
+              data={previewArchiveRecord ? previewArchiveRecord.data : data}
+              onChange={(nextData) => {
+                if (!previewArchiveRecord) {
+                  setData(nextData);
+                }
+              }}
+            />
           </motion.div>
         </main>
       )}
