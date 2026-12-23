@@ -145,9 +145,14 @@ export function RubricFEditor({
       {/* Rekomendasi */}
       <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="font-display font-bold text-base text-[#008080]">
-            Rekomendasi Tindak Lanjut
-          </h3>
+          <div>
+            <h3 className="font-display font-bold text-base text-[#008080]">
+              Rekomendasi Tindak Lanjut
+            </h3>
+            <p className="text-xs text-slate-500">
+              Poin rekomendasi strategis pengawasan kekarantinaan kesehatan minggu berjalan.
+            </p>
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -412,7 +417,7 @@ export function RubricFEditor({
         data={data}
         onChange={onChange}
         rubricGroups={["F"]}
-        heading="F.4 Foto Dokumentasi Penutup & Edukasi (Hal. 14 – 16)"
+        heading="F.3 Foto Dokumentasi Info Kesehatan Pelaku Perjalanan"
       />
     </div>
   );

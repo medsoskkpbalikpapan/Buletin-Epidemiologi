@@ -179,10 +179,10 @@ export function ArchiveAndRecapView({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display font-bold text-xl text-[#0B2D48]">
-              Arsip Buletin Epidemiologi & Rekapitulasi
+              Arsip & Rekapitulasi Buletin — SI-BEKANTAN
             </h2>
             <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-              Simpan setiap edisi buletin mingguan yang sudah disusun, tarik rekapitulasi angka lintas minggu ke Excel/PDF, atau unduh kembali PDF edisi arsip kapan saja.
+              Simpan setiap edisi buletin mingguan yang sudah disusun pada Sistem Informasi Buletin Epidemiologi Kekarantinaan Kesehatan, tarik rekapitulasi angka lintas minggu ke Excel/PDF, atau unduh kembali PDF edisi arsip kapan saja.
             </p>
           </div>
 
@@ -576,7 +576,7 @@ export function ArchiveAndRecapView({
                 <KemenkesBkkLogo />
                 <div className="text-right">
                   <div className="font-display font-extrabold text-lg text-[#0B2D48]">
-                    REKAPITULASI BULETIN EPIDEMIOLOGI
+                    REKAPITULASI BULETIN EPIDEMIOLOGI · SI-BEKANTAN
                   </div>
                   <div className="text-xs text-slate-600">
                     Cakupan {recapTotals.editionsCount} Edisi Terpilih · Balai Kekarantinaan Kesehatan Kelas I Balikpapan

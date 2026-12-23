@@ -8,13 +8,16 @@ import {
   Users,
   Hand,
   ShieldCheck,
-  Phone,
-  Globe,
   ClipboardList,
   Plane,
   Activity,
+  Phone,
+  Globe,
+  Handshake,
+  HeartHandshake,
+  Ship,
 } from "lucide-react";
-import { BulletinData } from "../types/bulletin";
+import { BulletinData, PagePhotoLayout } from "../types/bulletin";
 import { normalizeRubricD } from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { resolveTheme } from "./BulletinTheme";
@@ -25,6 +28,7 @@ import {
   CountryFlagBadge,
   WorldEmergingMapSvg,
 } from "./BrandAssets";
+import { AntiGratifikasiHeroSvg } from "./QuarantineIllustrations";
 import { IspaComboChart, SkdrClusteredBarChart } from "./BulletinCharts";
 import { KaltimPageBackdrop, UlapDoyoRibbon } from "./KaltimOrnaments";
 import {
@@ -37,6 +41,8 @@ import {
   A4PagePhotoSlot,
   getPagePhotos,
   setPagePhotos,
+  getPagePhotoLayout,
+  setPagePhotoLayout,
 } from "./PageDocumentationPhotos";
 
 export function BulletinPreviewPart2({
@@ -59,6 +65,12 @@ export function BulletinPreviewPart2({
           onChange(setPagePhotos(data, pageKey, next))
       : undefined;
 
+  const updatePhotoLayout = (pageKey: string) =>
+    onChange
+      ? (nextLayout: PagePhotoLayout) =>
+          onChange(setPagePhotoLayout(data, pageKey, nextLayout))
+      : undefined;
+
   return (
     <>
       {/* HALAMAN 9: SITUASI GLOBAL PENYAKIT INFEKSI EMERGING */}
@@ -74,8 +86,8 @@ export function BulletinPreviewPart2({
             Situasi Global Penyakit Infeksi Emerging
           </h2>
 
-          <div className="border border-slate-200 rounded-xl p-2 bg-white/95 h-[215px]">
-            <WorldEmergingMapSvg />
+          <div className="border border-slate-200 rounded-xl p-2 bg-white/95 h-[260px]">
+            <WorldEmergingMapSvg items={rubricE.globalEmerging} />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
@@ -108,6 +120,8 @@ export function BulletinPreviewPart2({
             title="Situasi Global Emerging"
             photos={getPagePhotos(data, "page9")}
             onChangePhotos={updatePhotos("page9")}
+            layout={getPagePhotoLayout(data, "page9")}
+            onChangeLayout={updatePhotoLayout("page9")}
             imageHeightClass="h-[135px]"
           />
         </div>
@@ -205,6 +219,8 @@ export function BulletinPreviewPart2({
             title="Emerging Indonesia & Tren ISPA"
             photos={getPagePhotos(data, "page10")}
             onChangePhotos={updatePhotos("page10")}
+            layout={getPagePhotoLayout(data, "page10")}
+            onChangeLayout={updatePhotoLayout("page10")}
             imageHeightClass="h-[110px]"
           />
         </div>
@@ -272,6 +288,8 @@ export function BulletinPreviewPart2({
             title="Event-Based Surveilans Kaltim"
             photos={getPagePhotos(data, "page11")}
             onChangePhotos={updatePhotos("page11")}
+            layout={getPagePhotoLayout(data, "page11")}
+            onChangeLayout={updatePhotoLayout("page11")}
             imageHeightClass="h-[160px]"
           />
         </div>
@@ -326,6 +344,8 @@ export function BulletinPreviewPart2({
             title="Surveilans SKDR Wilayah Kerja"
             photos={getPagePhotos(data, "page12")}
             onChangePhotos={updatePhotos("page12")}
+            layout={getPagePhotoLayout(data, "page12")}
+            onChangeLayout={updatePhotoLayout("page12")}
             imageHeightClass="h-[115px]"
           />
         </div>
@@ -446,6 +466,8 @@ export function BulletinPreviewPart2({
             title="Pengawasan Program MBG"
             photos={getPagePhotos(data, "page13")}
             onChangePhotos={updatePhotos("page13")}
+            layout={getPagePhotoLayout(data, "page13")}
+            onChangeLayout={updatePhotoLayout("page13")}
             imageHeightClass="h-[140px]"
           />
         </div>
@@ -455,39 +477,90 @@ export function BulletinPreviewPart2({
       {/* HALAMAN 14: KESIMPULAN */}
       <div data-theme={theme} className="a4-page">
         <KaltimPageBackdrop theme={theme} />
-        <BulletinPageHeader theme={theme}
+        <BulletinPageHeader
+          theme={theme}
           pageNumber={p + 5}
           weekNumber={wk}
           rubricLabel="Penutup dan Informasi"
         />
-        <div className="relative z-10 px-7 py-4 space-y-4 flex-1">
-          <h2 className="theme-heading font-display font-extrabold text-3xl text-[#006652]">
-            Kesimpulan
-          </h2>
+        <div className="relative z-10 px-7 py-4 space-y-4 flex-1 flex flex-col justify-between">
+          {/* Editorial Hero Masthead */}
+          <div
+            className={`rounded-2xl p-6 text-white relative overflow-hidden flex items-center justify-between gap-6 ${
+              theme === "borneo-emas"
+                ? "bg-gradient-to-br from-[#143D32] via-[#1E5242] to-[#9A3412]"
+                : theme === "nusantara-modern"
+                ? "bg-gradient-to-br from-[#0F294A] via-[#1E40AF] to-[#0D9488]"
+                : "bg-gradient-to-br from-[#065F46] via-[#008080] to-[#0B2D48]"
+            }`}
+          >
+            <div className="space-y-2 max-w-xl">
+              <div className="flex items-center gap-2 text-[10px] font-medium tracking-wider text-amber-300 uppercase">
+                <span>Rangkuman Surveilans Minggu {wk}</span>
+                <span aria-hidden="true">·</span>
+                <span>{meta.dateRange}</span>
+                <span aria-hidden="true">·</span>
+                <span>{meta.year}</span>
+              </div>
+              <h2 className="font-display font-extrabold text-[34px] leading-none text-white text-balance">
+                Kesimpulan
+              </h2>
+              <p className="text-[11px] text-teal-50/90 leading-relaxed max-w-lg">
+                Sintesis 10 temuan utama pengawasan alat angkut, pelaku perjalanan, barang, vektor lingkungan, dan kewaspadaan dini penyakit potensial wabah di wilayah kerja BKK Kelas I Balikpapan.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
+            <div className="shrink-0 flex flex-col items-center text-center pl-5 border-l border-white/15">
+              <img
+                src="/assets/aistudio/image_0ca854de.png"
+                alt="Lambang Karantina Kesehatan Husada Adyatama"
+                className="w-16 h-16 object-contain drop-shadow-sm"
+              />
+              <span className="mt-1.5 text-[9px] font-bold tracking-wider text-amber-200 uppercase">
+                10 Poin Evaluasi
+              </span>
+            </div>
+          </div>
+
+          {/* 10 Editorial Conclusion Items */}
+          <div className="grid grid-cols-2 gap-3 flex-1 content-start">
             {rubricF.conclusions.slice(0, 10).map((item, idx) => (
               <div
                 key={idx}
-                className="border border-slate-200 rounded-lg overflow-hidden bg-white/95 flex items-stretch"
+                className="border border-slate-200 rounded-xl bg-white/95 p-3.5 flex items-start gap-3"
               >
-                <div className="w-9 bg-[#006652] text-white font-mono-num font-extrabold text-base flex items-center justify-center shrink-0">
-                  {idx + 1}
+                <div
+                  className={`w-8 h-8 rounded-lg font-mono-num font-bold text-xs flex items-center justify-center shrink-0 text-white ${
+                    idx % 2 === 0
+                      ? theme === "borneo-emas"
+                        ? "bg-[#143D32]"
+                        : theme === "nusantara-modern"
+                        ? "bg-[#1E40AF]"
+                        : "bg-[#008080]"
+                      : "bg-[#0B2D48]"
+                  }`}
+                >
+                  {String(idx + 1).padStart(2, "0")}
                 </div>
-                <div className="p-2.5 text-[10.5px] text-slate-800 leading-snug flex-1">
+                <p className="text-[10.5px] text-slate-800 leading-relaxed flex-1">
                   {item}
-                </div>
+                </p>
               </div>
             ))}
           </div>
 
-          <A4PagePhotoSlot
-            pageNumber={p + 5}
-            title="Dokumentasi Kesimpulan"
-            photos={getPagePhotos(data, "page14")}
-            onChangePhotos={updatePhotos("page14")}
-            imageHeightClass="h-[175px]"
-          />
+          {/* Bottom Editorial Seal */}
+          <div className="rounded-xl border border-slate-200 bg-white/95 overflow-hidden">
+            <UlapDoyoRibbon theme={theme} className="h-2.5" />
+            <div className="px-5 py-2.5 flex items-center justify-between text-[10px]">
+              <span className="font-display font-bold text-[#0B2D48]">
+                Balai Kekarantinaan Kesehatan Kelas I Balikpapan
+              </span>
+              <span className="font-bold text-[#008080] tracking-wider">
+                KUBANGUN · KUJAGA · KUBELA
+              </span>
+            </div>
+          </div>
         </div>
         <BulletinPageFooter theme={theme} pageNumber={p + 5} />
       </div>
@@ -495,55 +568,122 @@ export function BulletinPreviewPart2({
       {/* HALAMAN 15: REKOMENDASI */}
       <div data-theme={theme} className="a4-page">
         <KaltimPageBackdrop theme={theme} />
-        <BulletinPageHeader theme={theme}
+        <BulletinPageHeader
+          theme={theme}
           pageNumber={p + 6}
           weekNumber={wk}
           rubricLabel="Penutup dan Informasi"
         />
-        <div className="relative z-10 px-7 py-4 space-y-4 flex-1">
-          <h2 className="theme-heading font-display font-extrabold text-3xl text-[#0B2D48]">
-            Rekomendasi
-          </h2>
+        <div className="relative z-10 px-7 py-5 space-y-5 flex-1 flex flex-col justify-between">
+          {/* Authoritative Editorial Header */}
+          <div className="flex items-end justify-between border-b border-slate-200 pb-3.5">
+            <div className="space-y-1">
+              <div className="text-[10px] font-semibold tracking-widest text-[#008080] uppercase">
+                Tindak Lanjut & Penguatan Kewaspadaan · Minggu {wk} · {meta.dateRange}
+              </div>
+              <h2 className="theme-heading font-display font-extrabold text-[32px] leading-tight text-[#0B2D48] text-balance">
+                Rekomendasi
+              </h2>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="text-right">
+                <div className="text-[9.5px] font-bold tracking-wider text-[#0B2D48] uppercase">
+                  Siaga Pintu Masuk Negara
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  BKK Kelas I Balikpapan
+                </div>
+              </div>
+              <img
+                src="/assets/aistudio/image_0ca854de.png"
+                alt="Lambang Karantina Kesehatan"
+                className="w-11 h-11 object-contain"
+              />
+            </div>
+          </div>
 
-          <div className="space-y-3">
+          {/* Full-Width Numbered Recommendation Sequence */}
+          <div className="space-y-3 flex-1 flex flex-col justify-center">
             {rubricF.recommendations.map((rec, idx) => {
-              const colors = [
-                "bg-[#006652]",
+              const stepBgs = [
+                "bg-[#065F46]",
                 "bg-[#008080]",
                 "bg-[#0B2D48]",
-                "bg-[#0D9488]",
-                "bg-[#EA580C]",
+                "bg-[#1E40AF]",
+                "bg-[#B45309]",
               ];
               const icons = [ClipboardList, ShieldCheck, Users, Activity, Plane];
               const Icon = icons[idx % icons.length];
               return (
                 <div
                   key={idx}
-                  className="border border-slate-200 rounded-xl overflow-hidden bg-white/95 flex items-stretch"
+                  className="border border-slate-200 rounded-xl bg-white/95 p-4 flex items-center gap-4"
                 >
                   <div
-                    className={`w-14 ${colors[idx % colors.length]} text-white font-mono-num font-extrabold text-2xl flex items-center justify-center shrink-0`}
+                    className={`w-11 h-11 rounded-xl ${stepBgs[idx % stepBgs.length]} text-white font-mono-num font-extrabold text-base flex items-center justify-center shrink-0`}
                   >
-                    {idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </div>
-                  <div className="w-16 border-r border-slate-200 flex items-center justify-center shrink-0 bg-slate-50">
-                    <Icon className="w-7 h-7 text-[#0B2D48]" />
+                  <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+                    <Icon className="w-4.5 h-4.5 text-[#0B2D48]" />
                   </div>
-                  <div className="p-3.5 text-xs font-medium text-slate-800 leading-relaxed flex items-center">
+                  <p className="text-[12px] font-medium text-slate-800 leading-relaxed flex-1">
                     {rec}
-                  </div>
+                  </p>
                 </div>
               );
             })}
           </div>
 
-          <A4PagePhotoSlot
-            pageNumber={p + 6}
-            title="Dokumentasi Rekomendasi"
-            photos={getPagePhotos(data, "page15")}
-            onChangePhotos={updatePhotos("page15")}
-            imageHeightClass="h-[160px]"
-          />
+          {/* Pilar Kesiapsiagaan & Wilayah Kerja Footer */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="border border-slate-200 rounded-xl bg-white/95 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 text-[#006652] font-display font-bold text-[11px]">
+                  <Ship className="w-4 h-4 shrink-0" />
+                  <span>Alat Angkut & Pelabuhan</span>
+                </div>
+                <p className="text-[10px] text-slate-600 leading-snug">
+                  Pemeriksaan sanitasi kapal, pesawat, dan dokumen kesehatan karantina secara konsisten.
+                </p>
+              </div>
+              <div className="border border-slate-200 rounded-xl bg-white/95 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 text-[#0B2D48] font-display font-bold text-[11px]">
+                  <Activity className="w-4 h-4 shrink-0" />
+                  <span>Deteksi Dini & SKDR</span>
+                </div>
+                <p className="text-[10px] text-slate-600 leading-snug">
+                  Pemantauan tren penyakit potensial KLB serta respons cepat surveilans pelaku perjalanan.
+                </p>
+              </div>
+              <div className="border border-slate-200 rounded-xl bg-white/95 p-3.5 space-y-1">
+                <div className="flex items-center gap-2 text-[#B45309] font-display font-bold text-[11px]">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Pengendalian Vektor</span>
+                </div>
+                <p className="text-[10px] text-slate-600 leading-snug">
+                  Surveilans nyamuk, lalat, kecoa, serta tikus & pinjal di area perimeter dan buffer.
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`rounded-xl px-5 py-2.5 text-white flex items-center justify-between text-[10px] ${
+                theme === "borneo-emas"
+                  ? "bg-[#143D32]"
+                  : theme === "nusantara-modern"
+                  ? "bg-[#0F294A]"
+                  : "bg-[#0B2D48]"
+              }`}
+            >
+              <span className="font-semibold text-amber-300">
+                Wilayah Kerja Pengawasan:
+              </span>
+              <span className="text-slate-100 font-medium">
+                Pelabuhan Laut Balikpapan · Bandara SAMS Sepinggan · Kuala Samboja · Tana Paser
+              </span>
+            </div>
+          </div>
         </div>
         <BulletinPageFooter theme={theme} pageNumber={p + 6} />
       </div>
@@ -582,7 +722,7 @@ export function BulletinPreviewPart2({
 
           {/* 3 Cards */}
           <div className="grid grid-cols-3 gap-3.5">
-            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95">
+            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95 shadow-2xs">
               <div className="flex items-center gap-2 text-[#0B2D48] font-display font-bold text-xs">
                 <AlertCircle className="w-5 h-5 text-[#1E40AF]" />
                 APA YANG PERLU DIKETAHUI
@@ -591,7 +731,7 @@ export function BulletinPreviewPart2({
                 {rubricF.travelNotice.whatToKnow}
               </p>
             </div>
-            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95">
+            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95 shadow-2xs">
               <div className="flex items-center gap-2 text-[#0B2D48] font-display font-bold text-xs">
                 <Thermometer className="w-5 h-5 text-[#1E40AF]" />
                 GEJALA
@@ -600,7 +740,7 @@ export function BulletinPreviewPart2({
                 {rubricF.travelNotice.symptoms}
               </p>
             </div>
-            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95">
+            <div className="border border-slate-300 rounded-xl p-4 space-y-2 bg-white/95 shadow-2xs">
               <div className="flex items-center gap-2 text-[#0B2D48] font-display font-bold text-xs">
                 <Users className="w-5 h-5 text-[#1E40AF]" />
                 PENULARAN
@@ -612,7 +752,7 @@ export function BulletinPreviewPart2({
           </div>
 
           {/* Pencegahan */}
-          <div className="border border-slate-300 rounded-xl p-4 bg-white/95 flex items-start gap-3.5">
+          <div className="border border-slate-300 rounded-xl p-4 bg-white/95 shadow-2xs flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-full bg-[#1E40AF] text-white flex items-center justify-center shrink-0">
               <Hand className="w-5 h-5" />
             </div>
@@ -627,7 +767,7 @@ export function BulletinPreviewPart2({
           </div>
 
           {/* Action Banner */}
-          <div className="rounded-xl bg-[#0B2D48] text-white p-4 flex items-center gap-4">
+          <div className="rounded-xl bg-gradient-to-r from-[#0B2D48] to-[#006652] text-white p-4 flex items-center gap-4 shadow-sm">
             <ShieldCheck className="w-9 h-9 text-amber-300 shrink-0" />
             <p className="text-sm font-bold leading-snug">
               {rubricF.travelNotice.actionBanner}
@@ -643,13 +783,15 @@ export function BulletinPreviewPart2({
             title="Info Kesehatan Pelaku Perjalanan"
             photos={getPagePhotos(data, "page16")}
             onChangePhotos={updatePhotos("page16")}
+            layout={getPagePhotoLayout(data, "page16")}
+            onChangeLayout={updatePhotoLayout("page16")}
             imageHeightClass="h-[140px]"
           />
         </div>
         <BulletinPageFooter theme={theme} pageNumber={p + 7} />
       </div>
 
-      {/* BACK COVER: ANTI-GRATIFIKASI */}
+      {/* BACK COVER: ANTI-KORUPSI & ANTI-GRATIFIKASI (Desain Editorial Terintegrasi) */}
       <div
         data-theme={theme}
         className={`a4-page text-white justify-between ${
@@ -661,70 +803,130 @@ export function BulletinPreviewPart2({
         }`}
       >
         <KaltimPageBackdrop variant="dark" theme={theme} />
-        <div className="relative z-10 pt-8 px-9 flex flex-col items-center space-y-4">
-          <div className="bg-white rounded-xl px-6 py-3 shadow">
-            <KemenkesBkkLogo />
-          </div>
-          <div className="font-display font-bold text-base tracking-wide text-center text-teal-200">
-            BALAI KEKARANTINAAN KESEHATAN KELAS I BALIKPAPAN
-          </div>
-        </div>
 
-        <div className="relative z-10 px-10 space-y-6 text-center">
-          <div className="mx-auto w-20 h-20 rounded-full bg-red-600/20 border-4 border-red-500 flex items-center justify-center">
-            <span className="font-display font-extrabold text-3xl text-red-400">NO</span>
+        {/* Top Executive Zona Integritas Masthead */}
+        <div className="relative z-10 px-9 pt-7 pb-3 flex items-center justify-between gap-4 border-b border-white/10">
+          <div className="bg-white rounded-xl px-4 py-2 shadow-sm">
+            <KemenkesBkkLogo compact />
           </div>
-
-          <div
-            className={`rounded-2xl border-2 p-7 space-y-3 ${
-              theme === "borneo-emas"
-                ? "border-amber-400/50 bg-[#0F2C23]/90"
-                : theme === "nusantara-modern"
-                ? "border-sky-400/45 bg-[#0A1E3D]/90"
-                : "border-teal-400/40 bg-[#062238]/90"
-            }`}
-          >
-            <div className="font-display font-extrabold text-5xl text-amber-400 tracking-wide">
-              TIDAK
+          <div className="text-right space-y-0.5">
+            <div className="text-[10.5px] font-bold tracking-[0.18em] text-amber-300 uppercase">
+              Zona Integritas · WBK / WBBM
             </div>
-            <div className="font-display font-extrabold text-3xl text-white">
-              MENERIMA
+            <div className="text-xs font-display font-bold text-white">
+              Balai Kekarantinaan Kesehatan Kelas I Balikpapan
             </div>
-            <div className="font-display font-extrabold text-4xl text-orange-400">
-              SUAP DAN/ATAU GRATIFIKASI
-            </div>
-            <div className="inline-block bg-amber-400 text-[#0B2D48] font-display font-extrabold text-lg px-6 py-2 rounded-lg mt-2">
-              DALAM BENTUK APAPUN
-            </div>
-          </div>
-
-          <div
-            className={`rounded-xl border p-5 space-y-3 max-w-md mx-auto ${
-              theme === "borneo-emas"
-                ? "border-amber-400/35 bg-[#123328]/85"
-                : theme === "nusantara-modern"
-                ? "border-sky-400/35 bg-[#0F274D]/85"
-                : "border-teal-400/30 bg-[#0A2F4B]/80"
-            }`}
-          >
-            <div className="text-xs font-bold tracking-wide text-slate-200">
-              JIKA TERDAPAT POTENSI SUAP ATAU GRATIFIKASI SILAKAN LAPORKAN MELALUI
-            </div>
-            <div className="bg-[#008080] text-white rounded-lg py-2.5 px-4 font-display font-bold text-base flex items-center justify-center gap-2.5">
-              <Phone className="w-5 h-5" />
-              <span>HALO KEMENKES 1500567</span>
-            </div>
-            <div className="bg-amber-400 text-[#0B2D48] rounded-lg py-2.5 px-4 font-display font-bold text-base flex items-center justify-center gap-2.5">
-              <Globe className="w-5 h-5" />
-              <span>HTTPS://WBS.KEMKES.GO.ID</span>
+            <div className="text-[10px] text-teal-200/80">
+              Bersama Kita Cegah Penyebaran Penyakit & Praktik Korupsi
             </div>
           </div>
         </div>
 
-        <div className="relative z-10">
+        {/* Seamless Panorama Vector Artwork (Bandara, Kapal, & Perisai Tolak Gratifikasi) */}
+        <div className="relative z-10 px-6 pt-2">
+          <div className="w-full h-[250px]">
+            <AntiGratifikasiHeroSvg theme={theme} />
+          </div>
+        </div>
+
+        {/* Editorial Integrity Statement */}
+        <div className="relative z-10 px-10 text-center space-y-2.5">
+          <div className="text-[10.5px] font-bold tracking-[0.22em] text-amber-300 uppercase">
+            Komitmen Pelayanan Publik Bebas Korupsi
+          </div>
+          <h2 className="font-display font-extrabold text-[27px] leading-[1.12] text-white text-balance max-w-xl mx-auto">
+            Tidak Menerima Suap dan/atau Gratifikasi dalam Bentuk Apapun
+          </h2>
+          <p className="text-[11.5px] text-slate-200 leading-relaxed max-w-lg mx-auto">
+            Seluruh jajaran BKK Kelas I Balikpapan menjunjung tinggi profesionalitas dan transparansi pelayanan kekarantinaan kesehatan di pelabuhan laut dan bandar udara.
+          </p>
+        </div>
+
+        {/* Saluran Pengaduan Resmi (Whistleblowing System) */}
+        <div className="relative z-10 px-9 space-y-3.5">
+          <div className="text-center text-[10px] font-semibold tracking-wider text-teal-200 uppercase">
+            Jika Mengetahui Potensi Suap atau Gratifikasi, Laporkan Melalui Kanal Resmi
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-xl border border-white/15 bg-white/8 p-4 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                <Phone className="w-5 h-5 text-emerald-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold tracking-wider text-emerald-200 uppercase">
+                  Halo Kemenkes
+                </div>
+                <div className="font-mono-num font-extrabold text-2xl leading-tight text-white">
+                  1500-567
+                </div>
+                <div className="text-[10px] text-slate-300">
+                  Layanan Informasi & Pengaduan 24 Jam
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-white/15 bg-white/8 p-4 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/35 flex items-center justify-center shrink-0">
+                <Globe className="w-5 h-5 text-amber-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
+                  Whistleblowing System
+                </div>
+                <div className="font-display font-bold text-base leading-tight text-white truncate">
+                  https://wbs.kemkes.go.id
+                </div>
+                <div className="text-[10px] text-slate-300">
+                  Kanal Pelaporan Terpadu & Kerahasiaan Terjamin
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Tiga Pilar Nilai Integritas */}
+          <div className="grid grid-cols-3 gap-3 pt-1">
+            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
+              <ShieldCheck className="w-4.5 h-4.5 text-amber-300 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-[11px] font-display font-bold text-white">
+                  Integritas Adalah Kita
+                </div>
+                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
+                  Menolak segala bentuk suap, pungli, dan gratifikasi.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
+              <Handshake className="w-4.5 h-4.5 text-teal-300 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-[11px] font-display font-bold text-white">
+                  Profesional Melayani
+                </div>
+                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
+                  Pelayanan cepat, objektif, dan berstandar mutu.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
+              <HeartHandshake className="w-4.5 h-4.5 text-sky-300 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-[11px] font-display font-bold text-white">
+                  Sehat Bersama Kita Bisa
+                </div>
+                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
+                  Sinergi menjaga ketahanan kesehatan di pintu masuk.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Ulap Doyo & Institutional Colophon */}
+        <div className="relative z-10 pt-2">
           <UlapDoyoRibbon theme={theme} />
           <div
-            className={`px-9 py-4 flex items-center justify-center gap-4 text-sm font-display font-bold ${
+            className={`px-9 py-3.5 flex items-center justify-between text-xs font-display font-bold ${
               theme === "borneo-emas"
                 ? "bg-[#111915]"
                 : theme === "nusantara-modern"
@@ -733,8 +935,8 @@ export function BulletinPreviewPart2({
             }`}
           >
             <span className="tracking-widest text-white">BERAKHLAK</span>
-            <span className="text-teal-400">|</span>
-            <span className="text-amber-300">Berani Jujur Hebat</span>
+            <span className="text-amber-300">Berani Jujur Hebat · Tolak Suap & Gratifikasi</span>
+            <span className="text-teal-200">KUBANGUN · KUJAGA · KUBELA</span>
           </div>
         </div>
       </div>

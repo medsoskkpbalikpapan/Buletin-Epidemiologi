@@ -1,14 +1,14 @@
 import React from "react";
-import { Upload, Trash2 } from "lucide-react";
 import { BulletinData } from "../../types/bulletin";
 import { parseIndonesianNumber } from "../../utils/csvPaste";
-import { compressImageToDataUrl } from "../../utils/imageUpload";
 import { SshpMultiLineChart } from "../BulletinCharts";
 import { NarrationBox, ExcelPasteModalButton } from "../EditorHelpers";
 import {
   PagePhotoEditorCard,
   getPagePhotos,
   setPagePhotos,
+  getPagePhotoLayout,
+  setPagePhotoLayout,
 } from "../PageDocumentationPhotos";
 
 export function RubricBEditor({
@@ -21,34 +21,6 @@ export function RubricBEditor({
   const { travelerMetrics, narrationMetrics, sshp } = data.rubricB;
   const weekLabel = `Minggu ${data.meta.weekNumber}`;
   const dateRange = data.meta.dateRange;
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = "";
-    const remaining = 3 - sshp.photos.length;
-    if (remaining <= 0 || files.length === 0) return;
-
-    const added = [];
-    for (const file of files.slice(0, remaining)) {
-      const url = await compressImageToDataUrl(file);
-      added.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        url,
-        caption: file.name.replace(/\.[^.]+$/, ""),
-      });
-    }
-
-    onChange({
-      ...data,
-      rubricB: {
-        ...data.rubricB,
-        sshp: {
-          ...sshp,
-          photos: [...sshp.photos, ...added].slice(0, 3),
-        },
-      },
-    });
-  };
 
   return (
     <div className="space-y-8">
@@ -153,6 +125,10 @@ export function RubricBEditor({
           title="Dokumentasi Rekapitulasi Pelaku Perjalanan"
           photos={getPagePhotos(data, "page4")}
           onChangePhotos={(next) => onChange(setPagePhotos(data, "page4", next))}
+          layout={getPagePhotoLayout(data, "page4")}
+          onChangeLayout={(nextLayout) =>
+            onChange(setPagePhotoLayout(data, "page4", nextLayout))
+          }
         />
       </section>
 
@@ -341,83 +317,17 @@ export function RubricBEditor({
           />
         </div>
 
-        {/* Upload max 3 field photos */}
-        <div className="border-t border-slate-100 pt-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-semibold text-slate-700">
-                Dokumentasi Lapangan ({sshp.photos.length}/3 Foto)
-              </span>
-              <p className="text-[11px] text-slate-500">
-                Unggah maksimal 3 foto kegiatan pengawasan PPLN di Bandara SAMS Sepinggan.
-              </p>
-            </div>
-            {sshp.photos.length < 3 && (
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#008080]" />
-                Unggah Foto ({3 - sshp.photos.length} tersisa)
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
-            )}
-          </div>
-
-          {sshp.photos.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {sshp.photos.map((photo, idx) => (
-                <div key={photo.id} className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
-                  <div className="aspect-[4/3] relative bg-slate-100">
-                    <img
-                      src={photo.url}
-                      alt={photo.caption || `Dokumentasi ${idx + 1}`}
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          ...data,
-                          rubricB: {
-                            ...data.rubricB,
-                            sshp: {
-                              ...sshp,
-                              photos: sshp.photos.filter((p) => p.id !== photo.id),
-                            },
-                          },
-                        })
-                      }
-                      className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-red-600 shadow hover:bg-white cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      value={photo.caption}
-                      onChange={(e) => {
-                        const next = [...sshp.photos];
-                        next[idx] = { ...photo, caption: e.target.value };
-                        onChange({
-                          ...data,
-                          rubricB: { ...data.rubricB, sshp: { ...sshp, photos: next } },
-                        });
-                      }}
-                      placeholder="Keterangan foto..."
-                      className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Upload max 3 field photos with size/layout adjustment */}
+        <PagePhotoEditorCard
+          pageNumber={5}
+          title="Dokumentasi Lapangan SSHP PPLN (Bandara SAMS Sepinggan)"
+          photos={sshp.photos}
+          onChangePhotos={(next) => onChange(setPagePhotos(data, "page5", next))}
+          layout={getPagePhotoLayout(data, "page5")}
+          onChangeLayout={(nextLayout) =>
+            onChange(setPagePhotoLayout(data, "page5", nextLayout))
+          }
+        />
 
         <NarrationBox
           label="Narasi Pengisian ALL INDONESIA / SSHP"

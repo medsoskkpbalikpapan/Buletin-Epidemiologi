@@ -375,10 +375,27 @@ export default function App() {
       )}
 
       {/* Top Navigation Bar (3-zone contract, hidden on print) */}
-      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-6">
-        {/* Zone 1: Wordmark */}
-        <div className="font-display font-bold text-lg tracking-tight text-[#0B2D48] whitespace-nowrap shrink-0">
-          EpiBulletin BKK Balikpapan
+      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+        {/* Zone 1: Official Logos & SI-BEKANTAN Wordmark */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <img
+            src="/assets/aistudio/image_0ca854de.png"
+            alt="Logo Karantina Kesehatan"
+            className="h-9 w-auto object-contain shrink-0"
+          />
+          <img
+            src="/assets/aistudio/image_b05a8f74.png"
+            alt="Logo Kemenkes BKK Balikpapan"
+            className="hidden sm:block h-7 w-auto object-contain shrink-0 border-r border-slate-200 pr-2.5"
+          />
+          <div className="leading-tight">
+            <div className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#0B2D48] whitespace-nowrap">
+              SI-BEKANTAN
+            </div>
+            <div className="hidden md:block text-[10px] font-semibold text-[#006652] whitespace-nowrap">
+              Sistem Informasi Buletin Epidemiologi Kekarantinaan Kesehatan
+            </div>
+          </div>
         </div>
 
         {/* Zone 2: Clean text mode links */}

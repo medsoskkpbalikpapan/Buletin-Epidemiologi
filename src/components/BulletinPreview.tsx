@@ -21,6 +21,8 @@ import {
   PagePhotoEditorCard,
   getPagePhotos,
   setPagePhotos,
+  getPagePhotoLayout,
+  setPagePhotoLayout,
 } from "./PageDocumentationPhotos";
 
 export function BulletinPreview({
@@ -194,6 +196,25 @@ export function BulletinPreview({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={data.meta.coverPhotoSize ?? "md"}
+                  onChange={(e) =>
+                    onChange({
+                      ...data,
+                      meta: {
+                        ...data.meta,
+                        coverPhotoSize: e.target.value as "sm" | "md" | "lg" | "xl",
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B2D48]"
+                  title="Atur tinggi bingkai foto sampul"
+                >
+                  <option value="sm">Ukuran Sampul: Sedang</option>
+                  <option value="md">Ukuran Sampul: Standar</option>
+                  <option value="lg">Ukuran Sampul: Besar</option>
+                  <option value="xl">Ukuran Sampul: Penuh</option>
+                </select>
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#008080] text-white text-xs font-semibold hover:bg-[#006666] cursor-pointer">
                   <ImagePlus className="w-3.5 h-3.5" />
                   <span>{data.meta.coverPhotoDataUrl ? "Ganti Foto Sampul" : "Unggah Foto Sampul"}</span>
@@ -235,6 +256,10 @@ export function BulletinPreview({
                   photos={getPagePhotos(data, def.pageKey)}
                   onChangePhotos={(next) =>
                     onChange(setPagePhotos(data, def.pageKey, next))
+                  }
+                  layout={getPagePhotoLayout(data, def.pageKey)}
+                  onChangeLayout={(nextLayout) =>
+                    onChange(setPagePhotoLayout(data, def.pageKey, nextLayout))
                   }
                 />
               ))}

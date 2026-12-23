@@ -13,7 +13,7 @@ import {
   ArrowRight,
   ImagePlus,
 } from "lucide-react";
-import { BulletinData, EnvActivityKey } from "../types/bulletin";
+import { BulletinData, EnvActivityKey, PagePhotoLayout } from "../types/bulletin";
 import { ENV_ACTIVITY_LABELS, normalizeRubricD } from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { compressImageToDataUrl } from "../utils/imageUpload";
@@ -52,6 +52,8 @@ import {
   A4PagePhotoSlot,
   getPagePhotos,
   setPagePhotos,
+  getPagePhotoLayout,
+  setPagePhotoLayout,
 } from "./PageDocumentationPhotos";
 
 export function BulletinPreviewPart1({
@@ -83,6 +85,21 @@ export function BulletinPreviewPart1({
       ? (next: BulletinData["rubricB"]["sshp"]["photos"]) =>
           onChange(setPagePhotos(data, pageKey, next))
       : undefined;
+
+  const updatePhotoLayout = (pageKey: string) =>
+    onChange
+      ? (nextLayout: PagePhotoLayout) =>
+          onChange(setPagePhotoLayout(data, pageKey, nextLayout))
+      : undefined;
+
+  const coverHeightClass =
+    meta.coverPhotoSize === "sm"
+      ? "h-[235px]"
+      : meta.coverPhotoSize === "lg"
+      ? "h-[345px]"
+      : meta.coverPhotoSize === "xl"
+      ? "h-[395px]"
+      : "h-[295px]";
 
   const handleCoverPhotoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,16 +134,48 @@ export function BulletinPreviewPart1({
         )}
 
         {onChange && (
-          <label className="no-print absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/95 border border-slate-300 text-[#0B2D48] text-[10.5px] font-semibold shadow-sm hover:bg-teal-50 cursor-pointer">
-            <ImagePlus className="w-3.5 h-3.5 text-[#008080]" />
-            <span>{meta.coverPhotoDataUrl ? "Ganti Foto Sampul" : "Input Foto Sampul"}</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleCoverPhotoPick}
-              className="hidden"
-            />
-          </label>
+          <div className="no-print absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+            <div className="pointer-events-auto inline-flex items-center gap-0.5 bg-white/95 border border-slate-300 rounded-lg p-0.5 shadow-sm text-[9.5px]">
+              {(
+                [
+                  { id: "sm", label: "S" },
+                  { id: "md", label: "M" },
+                  { id: "lg", label: "L" },
+                  { id: "xl", label: "XL" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  title={`Ukuran sampul ${opt.label}`}
+                  onClick={() =>
+                    onChange({
+                      ...data,
+                      meta: { ...meta, coverPhotoSize: opt.id },
+                    })
+                  }
+                  className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
+                    (meta.coverPhotoSize ?? "md") === opt.id
+                      ? "bg-[#008080] text-white"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <label className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/95 border border-slate-300 text-[#0B2D48] text-[10.5px] font-semibold shadow-sm hover:bg-teal-50 cursor-pointer">
+              <ImagePlus className="w-3.5 h-3.5 text-[#008080]" />
+              <span>{meta.coverPhotoDataUrl ? "Ganti Foto Sampul" : "Input Foto Sampul"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleCoverPhotoPick}
+                className="hidden"
+              />
+            </label>
+          </div>
         )}
       </div>
 
@@ -191,8 +240,8 @@ export function BulletinPreviewPart1({
           </div>
 
           {/* Framed Documentation Showcase */}
-          <div className="relative z-10 px-10 py-5 flex-1 flex flex-col justify-center">
-            <div className="w-full h-[305px] rounded-2xl overflow-hidden border-2 border-[#D97706] shadow-xl bg-white">
+          <div className="relative z-10 px-10 py-4 flex-1 flex flex-col justify-center">
+            <div className={`w-full ${coverHeightClass} rounded-2xl overflow-hidden border-2 border-[#D97706] shadow-xl bg-white`}>
               {coverImageNode}
             </div>
           </div>
@@ -278,7 +327,7 @@ export function BulletinPreviewPart1({
 
           {/* Architectural Showcase Card */}
           <div className="relative z-10 px-10 py-4 flex-1 flex items-center justify-center">
-            <div className="w-full h-[295px] rounded-xl overflow-hidden border-2 border-[#0F294A] shadow-xl bg-white">
+            <div className={`w-full ${coverHeightClass} rounded-xl overflow-hidden border-2 border-[#0F294A] shadow-xl bg-white`}>
               {coverImageNode}
             </div>
           </div>
@@ -356,7 +405,7 @@ export function BulletinPreviewPart1({
           </div>
 
           <div className="relative z-10 px-10 py-4 flex-1 flex items-center justify-center">
-            <div className="w-full h-[270px] rounded-2xl overflow-hidden border-4 border-white shadow-lg ring-1 ring-teal-900/15 bg-white">
+            <div className={`w-full ${coverHeightClass} rounded-2xl overflow-hidden border-4 border-white shadow-lg ring-1 ring-teal-900/15 bg-white`}>
               {coverImageNode}
             </div>
           </div>
@@ -447,10 +496,10 @@ export function BulletinPreviewPart1({
           </div>
 
           {/* Right TOC Content */}
-          <div className="flex-1 p-9 flex flex-col justify-between">
-            <div className="space-y-6">
+          <div className="flex-1 p-8 flex flex-col justify-between">
+            <div className="space-y-4">
               <div
-                className={`border-b-2 pb-3 ${
+                className={`border-b-2 pb-3 flex items-end justify-between ${
                   theme === "borneo-emas"
                     ? "border-[#D97706]"
                     : theme === "nusantara-modern"
@@ -458,12 +507,20 @@ export function BulletinPreviewPart1({
                     : "border-[#008080]"
                 }`}
               >
-                <h2 className="theme-heading font-display font-extrabold text-3xl text-[#006652]">
-                  Daftar Isi
-                </h2>
-                <p className="text-xs text-slate-600 mt-1">
-                  Periode {meta.dateRange} · Balai Kekarantinaan Kesehatan Kelas I Balikpapan
-                </p>
+                <div>
+                  <div className="text-[10px] font-bold tracking-widest text-[#008080] uppercase">
+                    SI-BEKANTAN · EDISI MINGGU {wk}
+                  </div>
+                  <h2 className="theme-heading font-display font-extrabold text-3xl text-[#006652]">
+                    Daftar Isi
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Periode {meta.dateRange} · Balai Kekarantinaan Kesehatan Kelas I Balikpapan
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-amber-100 text-[#0B2D48] font-mono-num font-bold text-[10px]">
+                  TAHUN {meta.year}
+                </span>
               </div>
 
               {[
@@ -471,10 +528,10 @@ export function BulletinPreviewPart1({
                   group: "PENGAWASAN FAKTOR RISIKO PADA PINTU MASUK",
                   color:
                     theme === "borneo-emas"
-                      ? "bg-[#143D32]"
+                      ? "bg-gradient-to-r from-[#143D32] to-[#1E5242]"
                       : theme === "nusantara-modern"
-                      ? "bg-[#0F294A]"
-                      : "bg-[#006652]",
+                      ? "bg-gradient-to-r from-[#0F294A] to-[#1E40AF]"
+                      : "bg-gradient-to-r from-[#065F46] to-[#008080]",
                   items: [
                     ["Pengawasan Faktor Risiko Kesehatan Pada Alat Angkut", "1"],
                     ["Pengawasan Faktor Risiko Kesehatan Pada Pelaku Perjalanan", "4"],
@@ -493,10 +550,10 @@ export function BulletinPreviewPart1({
                   group: "SITUASI PENYAKIT",
                   color:
                     theme === "borneo-emas"
-                      ? "bg-[#B45309]"
+                      ? "bg-gradient-to-r from-[#B45309] to-[#D97706]"
                       : theme === "nusantara-modern"
-                      ? "bg-[#1E40AF]"
-                      : "bg-[#008080]",
+                      ? "bg-gradient-to-r from-[#1E40AF] to-[#0284C7]"
+                      : "bg-gradient-to-r from-[#008080] to-[#0D9488]",
                   items: [
                     ["Situasi Global Penyakit Infeksi Emerging", String(postDStart)],
                     [
@@ -509,10 +566,10 @@ export function BulletinPreviewPart1({
                   group: "SURVEILANS DAN KEWASPADAAN",
                   color:
                     theme === "borneo-emas"
-                      ? "bg-[#78350F]"
+                      ? "bg-gradient-to-r from-[#78350F] to-[#B45309]"
                       : theme === "nusantara-modern"
-                      ? "bg-[#0D9488]"
-                      : "bg-[#0B2D48]",
+                      ? "bg-gradient-to-r from-[#0D9488] to-[#0F294A]"
+                      : "bg-gradient-to-r from-[#0B2D48] to-[#0E7490]",
                   items: [
                     [
                       "Data Event-Based Surveilans di Kalimantan Timur",
@@ -529,10 +586,10 @@ export function BulletinPreviewPart1({
                   group: "PENUTUP DAN INFORMASI",
                   color:
                     theme === "borneo-emas"
-                      ? "bg-[#D97706]"
+                      ? "bg-gradient-to-r from-[#D97706] to-[#B45309]"
                       : theme === "nusantara-modern"
-                      ? "bg-[#1D4ED8]"
-                      : "bg-[#D97706]",
+                      ? "bg-gradient-to-r from-[#1D4ED8] to-[#1E40AF]"
+                      : "bg-gradient-to-r from-[#D97706] to-[#EA580C]",
                   items: [
                     ["Kesimpulan", String(postDStart + 5)],
                     ["Rekomendasi", String(postDStart + 6)],
@@ -540,20 +597,25 @@ export function BulletinPreviewPart1({
                   ],
                 },
               ].map((sec) => (
-                <div key={sec.group} className="space-y-2">
+                <div
+                  key={sec.group}
+                  className="rounded-xl border border-slate-200/80 bg-white/95 overflow-hidden shadow-2xs"
+                >
                   <div
-                    className={`${sec.color} text-white px-3.5 py-1.5 rounded-md font-display font-bold text-xs tracking-wide`}
+                    className={`${sec.color} text-white px-3.5 py-1.5 font-display font-bold text-[11px] tracking-wide`}
                   >
                     {sec.group}
                   </div>
-                  <div className="divide-y divide-slate-100 pl-2">
+                  <div className="divide-y divide-slate-100 px-3.5">
                     {sec.items.map(([label, pg]) => (
                       <div
                         key={label}
                         className="py-1.5 flex items-center justify-between text-xs text-slate-800"
                       >
                         <span className="font-medium">{label}</span>
-                        <span className="font-mono-num font-bold text-[#008080] pl-4">{pg}</span>
+                        <span className="font-mono-num font-bold text-[11px] text-[#0B2D48] bg-slate-100 px-2 py-0.5 rounded ml-3 shrink-0">
+                          Hal. {pg}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -561,9 +623,27 @@ export function BulletinPreviewPart1({
               ))}
             </div>
 
-            <div className="text-[10px] text-slate-500 border-t border-slate-200 pt-3 flex justify-between">
-              <span>Balai Kekarantinaan Kesehatan Kelas I Balikpapan</span>
-              <span>Kalimantan Timur · Kementerian Kesehatan RI</span>
+            <div className="space-y-2.5">
+              <div className="rounded-xl border border-teal-200/80 bg-teal-50/70 px-4 py-2.5 flex items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-display font-bold text-[#0B2D48]">
+                    SI-BEKANTAN · Sistem Informasi Buletin Epidemiologi Kekarantinaan Kesehatan
+                  </div>
+                  <div className="text-[9.5px] text-slate-600">
+                    Diterbitkan mingguan oleh Tim Kerja Surveilans & Penindakan Pelanggaran Kekarantinaan Kesehatan
+                  </div>
+                </div>
+                <img
+                  src="/assets/aistudio/image_0ca854de.png"
+                  alt="Karantina Kesehatan"
+                  className="w-8 h-8 object-contain shrink-0"
+                />
+              </div>
+
+              <div className="text-[10px] text-slate-500 border-t border-slate-200 pt-2.5 flex justify-between">
+                <span>Balai Kekarantinaan Kesehatan Kelas I Balikpapan</span>
+                <span>Kalimantan Timur · Kementerian Kesehatan RI</span>
+              </div>
             </div>
           </div>
         </div>
@@ -684,6 +764,8 @@ export function BulletinPreviewPart1({
             title="Kedatangan Kapal Karantina"
             photos={getPagePhotos(data, "page1")}
             onChangePhotos={updatePhotos("page1")}
+            layout={getPagePhotoLayout(data, "page1")}
+            onChangeLayout={updatePhotoLayout("page1")}
             imageHeightClass="h-[135px]"
           />
         </div>
@@ -766,6 +848,8 @@ export function BulletinPreviewPart1({
             title="Keberangkatan Kapal Intl & Domestik"
             photos={getPagePhotos(data, "page2")}
             onChangePhotos={updatePhotos("page2")}
+            layout={getPagePhotoLayout(data, "page2")}
+            onChangeLayout={updatePhotoLayout("page2")}
             imageHeightClass="h-[115px]"
           />
         </div>
@@ -829,6 +913,8 @@ export function BulletinPreviewPart1({
             title="Pengawasan Pesawat (Bandara SAMS)"
             photos={getPagePhotos(data, "page3")}
             onChangePhotos={updatePhotos("page3")}
+            layout={getPagePhotoLayout(data, "page3")}
+            onChangeLayout={updatePhotoLayout("page3")}
             imageHeightClass="h-[115px]"
           />
         </div>
@@ -916,6 +1002,8 @@ export function BulletinPreviewPart1({
             title="Rekapitulasi Pelaku Perjalanan"
             photos={getPagePhotos(data, "page4")}
             onChangePhotos={updatePhotos("page4")}
+            layout={getPagePhotoLayout(data, "page4")}
+            onChangeLayout={updatePhotoLayout("page4")}
             imageHeightClass="h-[130px]"
           />
         </div>
@@ -1017,6 +1105,8 @@ export function BulletinPreviewPart1({
             title="Pengawasan Lapangan Bandara SAMS Sepinggan"
             photos={getPagePhotos(data, "page5")}
             onChangePhotos={updatePhotos("page5")}
+            layout={getPagePhotoLayout(data, "page5")}
+            onChangeLayout={updatePhotoLayout("page5")}
             imageHeightClass="h-[108px]"
           />
         </div>
@@ -1122,6 +1212,8 @@ export function BulletinPreviewPart1({
             title="Pengawasan Barang (Jenazah & Spesimen)"
             photos={getPagePhotos(data, "page6")}
             onChangePhotos={updatePhotos("page6")}
+            layout={getPagePhotoLayout(data, "page6")}
+            onChangeLayout={updatePhotoLayout("page6")}
             imageHeightClass="h-[150px]"
           />
         </div>
@@ -1264,6 +1356,8 @@ export function BulletinPreviewPart1({
             title="Survey Vektor DBD"
             photos={getPagePhotos(data, "page7")}
             onChangePhotos={updatePhotos("page7")}
+            layout={getPagePhotoLayout(data, "page7")}
+            onChangeLayout={updatePhotoLayout("page7")}
             imageHeightClass="h-[160px]"
           />
         </div>
@@ -1395,6 +1489,8 @@ export function BulletinPreviewPart1({
             title="Survey Vektor Malaria"
             photos={getPagePhotos(data, "page8")}
             onChangePhotos={updatePhotos("page8")}
+            layout={getPagePhotoLayout(data, "page8")}
+            onChangeLayout={updatePhotoLayout("page8")}
             imageHeightClass="h-[150px]"
           />
         </div>
@@ -1519,6 +1615,8 @@ export function BulletinPreviewPart1({
             title="Survey Vektor Lalat"
             photos={getPagePhotos(data, "page_lalat")}
             onChangePhotos={updatePhotos("page_lalat")}
+            layout={getPagePhotoLayout(data, "page_lalat")}
+            onChangeLayout={updatePhotoLayout("page_lalat")}
             imageHeightClass="h-[175px]"
           />
         </div>
@@ -1643,6 +1741,8 @@ export function BulletinPreviewPart1({
             title="Survey Vektor Kecoa"
             photos={getPagePhotos(data, "page_kecoa")}
             onChangePhotos={updatePhotos("page_kecoa")}
+            layout={getPagePhotoLayout(data, "page_kecoa")}
+            onChangeLayout={updatePhotoLayout("page_kecoa")}
             imageHeightClass="h-[175px]"
           />
         </div>
@@ -1767,6 +1867,8 @@ export function BulletinPreviewPart1({
             title="Survey Tikus & Pinjal"
             photos={getPagePhotos(data, "page_tikus")}
             onChangePhotos={updatePhotos("page_tikus")}
+            layout={getPagePhotoLayout(data, "page_tikus")}
+            onChangeLayout={updatePhotoLayout("page_tikus")}
             imageHeightClass="h-[175px]"
           />
         </div>

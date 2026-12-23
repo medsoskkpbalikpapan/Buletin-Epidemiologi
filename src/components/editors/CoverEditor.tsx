@@ -231,48 +231,79 @@ export function CoverEditor({
             </div>
 
             {meta.coverPhotoDataUrl && (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
-                <div className="sm:col-span-7">
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Keterangan Foto Sampul (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value={meta.coverPhotoCaption ?? ""}
-                    onChange={(e) =>
-                      onChange({ ...meta, coverPhotoCaption: e.target.value })
-                    }
-                    placeholder="Contoh: Pengawasan kedatangan kapal di Pelabuhan Semayang..."
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
-                  />
+              <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-7">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Keterangan Foto Sampul (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={meta.coverPhotoCaption ?? ""}
+                      onChange={(e) =>
+                        onChange({ ...meta, coverPhotoCaption: e.target.value })
+                      }
+                      placeholder="Contoh: Pengawasan kedatangan kapal di Pelabuhan Semayang..."
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Penyesuaian Bingkai Foto
+                    </label>
+                    <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => onChange({ ...meta, coverPhotoFit: "cover" })}
+                        className={`py-1 px-2 rounded text-[11px] font-semibold cursor-pointer ${
+                          (meta.coverPhotoFit ?? "cover") === "cover"
+                            ? "bg-white text-[#0B2D48] shadow-2xs"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        Penuh (Crop)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onChange({ ...meta, coverPhotoFit: "contain" })}
+                        className={`py-1 px-2 rounded text-[11px] font-semibold cursor-pointer ${
+                          meta.coverPhotoFit === "contain"
+                            ? "bg-white text-[#0B2D48] shadow-2xs"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        Utuh (Fit)
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div className="sm:col-span-5">
+
+                <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Penyesuaian Bingkai Foto
+                    Ukuran Tinggi Bingkai Sampul A4
                   </label>
-                  <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...meta, coverPhotoFit: "cover" })}
-                      className={`py-1 px-2 rounded text-[11px] font-semibold cursor-pointer ${
-                        (meta.coverPhotoFit ?? "cover") === "cover"
-                          ? "bg-white text-[#0B2D48] shadow-2xs"
-                          : "text-slate-600"
-                      }`}
-                    >
-                      Penuh (Crop)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...meta, coverPhotoFit: "contain" })}
-                      className={`py-1 px-2 rounded text-[11px] font-semibold cursor-pointer ${
-                        meta.coverPhotoFit === "contain"
-                          ? "bg-white text-[#0B2D48] shadow-2xs"
-                          : "text-slate-600"
-                      }`}
-                    >
-                      Utuh (Fit)
-                    </button>
+                  <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-lg border border-slate-200">
+                    {(
+                      [
+                        { id: "sm", label: "Sedang" },
+                        { id: "md", label: "Standar" },
+                        { id: "lg", label: "Besar" },
+                        { id: "xl", label: "Penuh" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onChange({ ...meta, coverPhotoSize: opt.id })}
+                        className={`py-1 px-2 rounded text-[11px] font-semibold cursor-pointer ${
+                          (meta.coverPhotoSize ?? "md") === opt.id
+                            ? "bg-white text-[#0B2D48] shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>

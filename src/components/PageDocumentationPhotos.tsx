@@ -1,6 +1,11 @@
 import React, { useState } from "react";
-import { Camera, ImagePlus, Trash2, Loader2 } from "lucide-react";
-import { BulletinData, FieldPhoto } from "../types/bulletin";
+import { Camera, ImagePlus, Trash2, Loader2, Minus, Plus } from "lucide-react";
+import {
+  BulletinData,
+  FieldPhoto,
+  PagePhotoLayout,
+  PhotoSizePreset,
+} from "../types/bulletin";
 import { ENV_ACTIVITY_LABELS, normalizeRubricD } from "../data/defaultBulletin";
 import { compressImageToDataUrl } from "../utils/imageUpload";
 
@@ -10,6 +15,27 @@ export interface PagePhotoMeta {
   title: string;
   rubricGroup: "A" | "B" | "C" | "D" | "E" | "F";
 }
+
+export const PHOTO_SIZE_ORDER: PhotoSizePreset[] = [
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+];
+
+export const PHOTO_SIZE_META: Record<
+  PhotoSizePreset,
+  { label: string; heightClass: string; pxLabel: string }
+> = {
+  xs: { label: "Kecil", heightClass: "h-[95px]", pxLabel: "95px" },
+  sm: { label: "Sedang", heightClass: "h-[135px]", pxLabel: "135px" },
+  md: { label: "Besar", heightClass: "h-[185px]", pxLabel: "185px" },
+  lg: { label: "Ekstra", heightClass: "h-[245px]", pxLabel: "245px" },
+  xl: { label: "Penuh", heightClass: "h-[310px]", pxLabel: "310px" },
+  "2xl": { label: "Maksimal", heightClass: "h-[375px]", pxLabel: "375px" },
+};
 
 export const PAGE_PHOTO_DEFINITIONS: PagePhotoMeta[] = [
   { pageKey: "page1", pageNumber: 1, title: "Kedatangan Kapal Karantina", rubricGroup: "A" },
@@ -25,8 +51,6 @@ export const PAGE_PHOTO_DEFINITIONS: PagePhotoMeta[] = [
   { pageKey: "page11", pageNumber: 11, title: "Event-Based Surveilans Kaltim", rubricGroup: "E" },
   { pageKey: "page12", pageNumber: 12, title: "Surveilans SKDR Wilayah Kerja", rubricGroup: "E" },
   { pageKey: "page13", pageNumber: 13, title: "Pengawasan Program MBG", rubricGroup: "E" },
-  { pageKey: "page14", pageNumber: 14, title: "Kesimpulan Buletin", rubricGroup: "F" },
-  { pageKey: "page15", pageNumber: 15, title: "Rekomendasi Tindak Lanjut", rubricGroup: "F" },
   { pageKey: "page16", pageNumber: 16, title: "Info Kesehatan Pelaku Perjalanan", rubricGroup: "F" },
 ];
 
@@ -44,9 +68,9 @@ export function getActivePagePhotoDefinitions(data: BulletinData): PagePhotoMeta
   const postOffset = 7 + envPages.length;
   const postD = PAGE_PHOTO_DEFINITIONS.filter((d) =>
     ["E", "F"].includes(d.rubricGroup)
-  ).map((d, idx) => ({
+  ).map((d) => ({
     ...d,
-    pageNumber: postOffset + idx,
+    pageNumber: postOffset + (d.pageNumber - 9),
   }));
 
   return [...preD, ...envPages, ...postD];
@@ -86,6 +110,27 @@ export function setPagePhotos(
   };
 }
 
+export function getPagePhotoLayout(
+  data: BulletinData,
+  pageKey: string
+): PagePhotoLayout {
+  return data.pagePhotoLayouts?.[pageKey] ?? {};
+}
+
+export function setPagePhotoLayout(
+  data: BulletinData,
+  pageKey: string,
+  layout: PagePhotoLayout
+): BulletinData {
+  return {
+    ...data,
+    pagePhotoLayouts: {
+      ...(data.pagePhotoLayouts ?? {}),
+      [pageKey]: layout,
+    },
+  };
+}
+
 async function processPhotoFiles(
   files: File[],
   existing: FieldPhoto[],
@@ -107,16 +152,28 @@ async function processPhotoFiles(
   return [...existing, ...added].slice(0, maxPhotos);
 }
 
+function inferDefaultPreset(imageHeightClass: string): PhotoSizePreset {
+  if (imageHeightClass.includes("108") || imageHeightClass.includes("110") || imageHeightClass.includes("115")) {
+    return "xs";
+  }
+  if (imageHeightClass.includes("160") || imageHeightClass.includes("175")) {
+    return "md";
+  }
+  return "sm";
+}
+
 /**
  * Interactive A4-embedded documentation photo section.
  * - Shows a compact `.no-print` upload prompt in remaining space when empty (so empty boxes never print).
- * - Renders print-ready photo cards with inline `.no-print` caption editing and delete/add controls when filled.
+ * - Renders print-ready photo cards with `.no-print` size/column/fit controls when filled so empty space can be filled cleanly.
  */
 export function A4PagePhotoSlot({
   pageNumber,
   title,
   photos,
   onChangePhotos,
+  layout,
+  onChangeLayout,
   imageHeightClass = "h-[135px]",
   maxPhotos = 3,
 }: {
@@ -124,10 +181,30 @@ export function A4PagePhotoSlot({
   title: string;
   photos: FieldPhoto[];
   onChangePhotos?: (next: FieldPhoto[]) => void;
+  layout?: PagePhotoLayout;
+  onChangeLayout?: (next: PagePhotoLayout) => void;
   imageHeightClass?: string;
   maxPhotos?: number;
 }) {
   const [uploading, setUploading] = useState(false);
+
+  const activeSize: PhotoSizePreset =
+    layout?.size ?? inferDefaultPreset(imageHeightClass);
+  const sizeIdx = PHOTO_SIZE_ORDER.indexOf(activeSize);
+  const activeHeightClass = layout?.size
+    ? PHOTO_SIZE_META[layout.size].heightClass
+    : imageHeightClass;
+  const activeFit = layout?.fit ?? "cover";
+  const activeCols = layout?.cols;
+
+  const stepSize = (delta: -1 | 1) => {
+    if (!onChangeLayout) return;
+    const nextIdx = Math.min(
+      PHOTO_SIZE_ORDER.length - 1,
+      Math.max(0, sizeIdx + delta)
+    );
+    onChangeLayout({ ...(layout ?? {}), size: PHOTO_SIZE_ORDER[nextIdx] });
+  };
 
   const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -155,7 +232,7 @@ export function A4PagePhotoSlot({
               Foto Dokumentasi · Halaman {pageNumber} ({title})
             </div>
             <div className="text-[10px] text-slate-600">
-              Ruang kosong halaman dapat diisi 1–{maxPhotos} foto kegiatan (otomatis tersembunyi saat cetak jika kosong).
+              Ruang kosong halaman dapat diisi 1–{maxPhotos} foto & disesuaikan ukurannya agar tidak ada ruang kosong.
             </div>
           </div>
         </div>
@@ -180,37 +257,110 @@ export function A4PagePhotoSlot({
     );
   }
 
+  const effectiveCols =
+    activeCols ?? (photos.length === 1 ? 1 : photos.length === 2 ? 2 : 3);
   const gridClass =
-    photos.length === 1
-      ? "grid-cols-1 max-w-[420px]"
-      : photos.length === 2
+    effectiveCols === 1
+      ? "grid-cols-1"
+      : effectiveCols === 2
       ? "grid-cols-2"
       : "grid-cols-3";
 
   return (
     <div className="space-y-1.5 pt-0.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-[10px] font-display font-bold tracking-wide text-[#006652] uppercase">
           Dokumentasi Kegiatan · {title}
         </div>
-        {onChangePhotos && photos.length < maxPhotos && (
-          <label className="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-[#008080] text-[10px] font-semibold hover:bg-teal-100 cursor-pointer">
-            {uploading ? (
-              <Loader2 className="w-3 h-3 animate-spin" />
-            ) : (
-              <ImagePlus className="w-3 h-3" />
-            )}
-            <span>Tambah ({photos.length}/{maxPhotos})</span>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleFiles}
-              className="hidden"
-              disabled={uploading}
-            />
-          </label>
-        )}
+
+        <div className="no-print flex flex-wrap items-center gap-1.5">
+          {onChangeLayout && (
+            <>
+              {/* Height Stepper */}
+              <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded px-1 py-0.5 gap-1">
+                <button
+                  type="button"
+                  title="Perkecil tinggi foto"
+                  disabled={sizeIdx <= 0}
+                  onClick={() => stepSize(-1)}
+                  className="p-0.5 rounded hover:bg-white text-slate-700 disabled:opacity-35 cursor-pointer"
+                >
+                  <Minus className="w-3 h-3" />
+                </button>
+                <span className="text-[9.5px] font-semibold text-[#0B2D48] px-1">
+                  {PHOTO_SIZE_META[activeSize].label} ({PHOTO_SIZE_META[activeSize].pxLabel})
+                </span>
+                <button
+                  type="button"
+                  title="Perbesar tinggi foto untuk mengisi ruang kosong"
+                  disabled={sizeIdx >= PHOTO_SIZE_ORDER.length - 1}
+                  onClick={() => stepSize(1)}
+                  className="p-0.5 rounded hover:bg-white text-slate-700 disabled:opacity-35 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                </button>
+              </div>
+
+              {/* Column Toggle */}
+              <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded p-0.5 text-[9.5px]">
+                {([1, 2, 3] as const).map((col) => (
+                  <button
+                    key={col}
+                    type="button"
+                    title={`Tampilkan ${col} kolom`}
+                    onClick={() =>
+                      onChangeLayout({
+                        ...(layout ?? {}),
+                        cols: activeCols === col ? undefined : col,
+                      })
+                    }
+                    className={`px-1.5 py-0.5 rounded cursor-pointer ${
+                      effectiveCols === col
+                        ? "bg-white text-[#0B2D48] font-bold shadow-2xs"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {col}K
+                  </button>
+                ))}
+              </div>
+
+              {/* Fit Toggle */}
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeLayout({
+                    ...(layout ?? {}),
+                    fit: activeFit === "cover" ? "contain" : "cover",
+                  })
+                }
+                className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[9.5px] font-semibold text-slate-700 hover:bg-white cursor-pointer"
+                title="Ubah mode pemotongan gambar (Penuh/Utuh)"
+              >
+                {activeFit === "cover" ? "Penuh" : "Utuh"}
+              </button>
+            </>
+          )}
+
+          {onChangePhotos && photos.length < maxPhotos && (
+            <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-[#008080] text-[10px] font-semibold hover:bg-teal-100 cursor-pointer">
+              {uploading ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <ImagePlus className="w-3 h-3" />
+              )}
+              <span>Tambah ({photos.length}/{maxPhotos})</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFiles}
+                className="hidden"
+                disabled={uploading}
+              />
+            </label>
+          )}
+        </div>
       </div>
 
       <div className={`grid ${gridClass} gap-2.5`}>
@@ -222,7 +372,11 @@ export function A4PagePhotoSlot({
             <img
               src={photo.url}
               alt={photo.caption || `Dokumentasi Halaman ${pageNumber} #${idx + 1}`}
-              className={`w-full ${imageHeightClass} object-cover`}
+              className={`w-full ${activeHeightClass} ${
+                activeFit === "contain"
+                  ? "object-contain bg-slate-50 p-1"
+                  : "object-cover"
+              }`}
               referrerPolicy="no-referrer"
             />
 
@@ -271,19 +425,23 @@ export function A4PagePhotoSlot({
 }
 
 /**
- * Editor card for uploading documentation photos per A4 page inside Rubric Editors and Preview Photo Menu.
+ * Editor card for uploading & sizing documentation photos per A4 page inside Rubric Editors and Preview Photo Menu.
  */
 export function PagePhotoEditorCard({
   pageNumber,
   title,
   photos,
   onChangePhotos,
+  layout,
+  onChangeLayout,
   maxPhotos = 3,
 }: {
   pageNumber: number;
   title: string;
   photos: FieldPhoto[];
   onChangePhotos: (next: FieldPhoto[]) => void;
+  layout?: PagePhotoLayout;
+  onChangeLayout?: (next: PagePhotoLayout) => void;
   maxPhotos?: number;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -300,6 +458,9 @@ export function PagePhotoEditorCard({
       setUploading(false);
     }
   };
+
+  const activeSize: PhotoSizePreset = layout?.size ?? "sm";
+  const activeFit = layout?.fit ?? "cover";
 
   return (
     <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50 space-y-2.5">
@@ -334,6 +495,70 @@ export function PagePhotoEditorCard({
         )}
       </div>
 
+      {/* Size & Layout Controls */}
+      {onChangeLayout && (
+        <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-600 font-semibold">Ukuran:</span>
+            <select
+              value={activeSize}
+              onChange={(e) =>
+                onChangeLayout({
+                  ...(layout ?? {}),
+                  size: e.target.value as PhotoSizePreset,
+                })
+              }
+              className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-[#0B2D48]"
+            >
+              {PHOTO_SIZE_ORDER.map((preset) => (
+                <option key={preset} value={preset}>
+                  {PHOTO_SIZE_META[preset].label} ({PHOTO_SIZE_META[preset].pxLabel})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="text-slate-600 font-semibold">Kolom:</span>
+            <select
+              value={layout?.cols ? String(layout.cols) : "auto"}
+              onChange={(e) =>
+                onChangeLayout({
+                  ...(layout ?? {}),
+                  cols:
+                    e.target.value === "auto"
+                      ? undefined
+                      : (Number(e.target.value) as 1 | 2 | 3),
+                })
+              }
+              className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-[#0B2D48]"
+            >
+              <option value="auto">Otomatis</option>
+              <option value="1">1 Kolom (Besar)</option>
+              <option value="2">2 Kolom</option>
+              <option value="3">3 Kolom</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <span className="text-slate-600 font-semibold">Tampilan:</span>
+            <select
+              value={activeFit}
+              onChange={(e) =>
+                onChangeLayout({
+                  ...(layout ?? {}),
+                  fit: e.target.value as "cover" | "contain",
+                })
+              }
+              className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-[#0B2D48]"
+            >
+              <option value="cover">Penuh Bingkai</option>
+              <option value="contain">Utuh Tanpa Terpotong</option>
+            </select>
+          </div>
+        </div>
+      )}
+
       {photos.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {photos.map((photo, idx) => (
@@ -345,7 +570,9 @@ export function PagePhotoEditorCard({
                 <img
                   src={photo.url}
                   alt={photo.caption || `Dokumentasi Hal ${pageNumber}`}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full ${
+                    activeFit === "contain" ? "object-contain p-1" : "object-cover"
+                  }`}
                   referrerPolicy="no-referrer"
                 />
                 <button
@@ -408,7 +635,7 @@ export function RubricPhotoDocumentationSection({
           </h3>
         </div>
         <p className="text-xs text-slate-600 mt-0.5">
-          Unggah 1–3 foto kegiatan untuk mengisi ruang kosong pada setiap halaman rubrik ini. Halaman tanpa foto akan otomatis bersih saat cetak PDF.
+          Unggah 1–3 foto kegiatan dan sesuaikan ukuran (Kecil hingga Maksimal) serta jumlah kolom agar ruang kosong pada halaman A4 terisi proporsional. Halaman tanpa foto tetap bersih saat cetak PDF.
         </p>
       </div>
 
@@ -421,6 +648,10 @@ export function RubricPhotoDocumentationSection({
             photos={getPagePhotos(data, def.pageKey)}
             onChangePhotos={(next) =>
               onChange(setPagePhotos(data, def.pageKey, next))
+            }
+            layout={getPagePhotoLayout(data, def.pageKey)}
+            onChangeLayout={(nextLayout) =>
+              onChange(setPagePhotoLayout(data, def.pageKey, nextLayout))
             }
           />
         ))}

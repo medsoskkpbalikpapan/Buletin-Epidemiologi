@@ -3,6 +3,14 @@ export type BulletinThemeId =
   | "borneo-emas"
   | "nusantara-modern";
 
+export type PhotoSizePreset = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+
+export interface PagePhotoLayout {
+  size?: PhotoSizePreset;
+  fit?: "cover" | "contain";
+  cols?: 1 | 2 | 3;
+}
+
 export interface BulletinMeta {
   weekNumber: number;
   dateRange: string;
@@ -12,6 +20,7 @@ export interface BulletinMeta {
   coverPhotoDataUrl?: string;
   coverPhotoCaption?: string;
   coverPhotoFit?: "cover" | "contain";
+  coverPhotoSize?: "sm" | "md" | "lg" | "xl";
 }
 
 export interface RbaRow {
@@ -190,6 +199,7 @@ export interface TravelHealthNotice {
 export interface BulletinData {
   meta: BulletinMeta;
   pagePhotos?: Record<string, FieldPhoto[]>;
+  pagePhotoLayouts?: Record<string, PagePhotoLayout>;
   rubricA: {
     shipArrival: {
       totalInternational: number;

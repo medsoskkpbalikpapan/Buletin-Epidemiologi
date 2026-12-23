@@ -4,78 +4,34 @@ import { resolveTheme } from "./BulletinTheme";
 
 export function KemenkesBkkLogo({
   compact = false,
-  lightText = false,
 }: {
   compact?: boolean;
   lightText?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2.5 select-none">
-      {/* Kemenkes Clover Cross Emblem */}
-      <svg
-        viewBox="0 0 48 48"
-        className={compact ? "w-7 h-7 shrink-0" : "w-9 h-9 shrink-0"}
-        aria-label="Logo Kemenkes RI"
-      >
-        <path
-          d="M24 6C20 6 17 9 17 13C17 16 19 19 24 22C29 19 31 16 31 13C31 9 28 6 24 6Z"
-          fill="#14B8A6"
-        />
-        <path
-          d="M24 42C20 42 17 39 17 35C17 32 19 29 24 26C29 29 31 32 31 35C31 39 28 42 24 42Z"
-          fill="#14B8A6"
-        />
-        <path
-          d="M6 24C6 20 9 17 13 17C16 17 19 19 22 24C19 29 16 31 13 31C9 31 6 28 6 24Z"
-          fill="#84CC16"
-        />
-        <path
-          d="M42 24C42 20 39 17 35 17C32 17 29 19 26 24C29 29 32 31 35 31C39 31 42 28 42 24Z"
-          fill="#008080"
-        />
-        <circle cx="24" cy="24" r="3.5" fill="#FACC15" />
-      </svg>
-
-      <div className="leading-tight">
-        <div
-          className={`font-display font-bold tracking-tight ${
-            compact ? "text-[11px]" : "text-[13px]"
-          } ${lightText ? "text-teal-200" : "text-[#008080]"}`}
-        >
-          Kemenkes
-        </div>
-        <div
-          className={`font-display font-bold tracking-tight ${
-            compact ? "text-[10px]" : "text-[11.5px]"
-          } ${lightText ? "text-amber-300" : "text-[#0B2D48]"}`}
-        >
-          BKK Balikpapan
-        </div>
-      </div>
-
-      {/* Karantina Kesehatan Crest */}
-      <svg
-        viewBox="0 0 40 46"
-        className={compact ? "w-6 h-7 shrink-0" : "w-8 h-9 shrink-0"}
-        aria-label="Logo Karantina Kesehatan"
-      >
-        <path
-          d="M20 2L36 8V22C36 33 28 41 20 44C12 41 4 33 4 22V8L20 2Z"
-          fill="#0B2D48"
-          stroke="#EAB308"
-          strokeWidth="2"
-        />
-        <circle cx="20" cy="22" r="10" fill="none" stroke="#EAB308" strokeWidth="1.2" />
-        <line x1="20" y1="11" x2="20" y2="34" stroke="#FACC15" strokeWidth="2" strokeLinecap="round" />
-        <path
-          d="M16 15C16 18 24 18 24 21C24 24 16 24 16 27C16 30 22 31 22 33"
-          fill="none"
-          stroke="#FDE047"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path d="M13 15L20 12L27 15" fill="none" stroke="#FACC15" strokeWidth="1.4" />
-      </svg>
+    <div
+      className={`flex items-center select-none ${
+        compact ? "gap-1.5" : "gap-3"
+      }`}
+    >
+      <img
+        src="/assets/aistudio/image_b05a8f74.png"
+        alt="Logo Kemenkes BKK Balikpapan"
+        className={
+          compact
+            ? "h-5 w-auto object-contain shrink-0"
+            : "h-9 w-auto object-contain shrink-0"
+        }
+      />
+      <img
+        src="/assets/aistudio/image_0ca854de.png"
+        alt="Logo Karantina Kesehatan Husada Adyatama"
+        className={
+          compact
+            ? "h-6 w-auto object-contain shrink-0"
+            : "h-10 w-auto object-contain shrink-0"
+        }
+      />
     </div>
   );
 }
@@ -425,41 +381,4 @@ export function KaltimMapSvg() {
   );
 }
 
-export function WorldEmergingMapSvg() {
-  return (
-    <svg viewBox="0 0 640 280" className="w-full h-full" aria-label="Peta Situasi Penyakit Infeksi Emerging Global">
-      <rect width="640" height="280" rx="8" fill="#F8FAFC" />
-      {/* Simplified stylized continents matching reference orange/amber map */}
-      <g fill="#EA8C24" opacity="0.9">
-        {/* North America */}
-        <path d="M40 48 L155 32 L185 65 L162 115 L118 135 L95 152 L75 130 L58 95 Z" />
-        {/* South America */}
-        <path d="M120 155 L168 165 L190 205 L160 260 L132 255 L118 202 Z" />
-        {/* Europe */}
-        <path d="M275 42 L345 36 L360 74 L305 88 L272 72 Z" />
-        {/* Africa */}
-        <path d="M275 98 L345 96 L380 135 L355 215 L312 225 L285 162 L265 132 Z" />
-        {/* Asia */}
-        <path d="M350 38 L525 35 L555 78 L522 128 L465 142 L412 132 L365 98 Z" />
-        {/* SE Asia / Indonesia */}
-        <path d="M462 152 L528 152 L542 172 L470 176 Z" />
-        {/* Australia */}
-        <path d="M495 192 L565 190 L578 232 L525 246 L488 224 Z" />
-      </g>
-      {/* Key highlight pins */}
-      {[
-        { x: 112, y: 88, label: "AS" },
-        { x: 155, y: 222, label: "UY" },
-        { x: 325, y: 150, label: "CG/NG" },
-        { x: 405, y: 86, label: "AF/PK" },
-        { x: 478, y: 82, label: "CN/KR/JP" },
-        { x: 492, y: 162, label: "ID/SG/TH" },
-        { x: 535, y: 218, label: "AU" },
-      ].map((pt) => (
-        <g key={pt.label} transform={`translate(${pt.x}, ${pt.y})`}>
-          <circle r="6" fill="#0B2D48" stroke="#FFFFFF" strokeWidth="1.5" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+export { WorldEmergingMapSvg } from "./WorldEmergingMap";
