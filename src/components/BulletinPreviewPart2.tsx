@@ -22,7 +22,6 @@ import { normalizeRubricD } from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { resolveTheme } from "./BulletinTheme";
 import {
-  KemenkesBkkLogo,
   BulletinPageHeader,
   BulletinPageFooter,
   CountryFlagBadge,
@@ -31,11 +30,8 @@ import {
 import { AntiGratifikasiHeroSvg } from "./QuarantineIllustrations";
 import { IspaComboChart, SkdrClusteredBarChart } from "./BulletinCharts";
 import { KaltimPageBackdrop, UlapDoyoRibbon } from "./KaltimOrnaments";
-import {
-  TravelNoticeSatelliteMap,
-  SatelliteMapMode,
-} from "./SatelliteMaps";
 import { KaltimEbsVectorMap, MbgRegionsVectorMap } from "./KaltimVectorMaps";
+import { TravelNoticeVectorMap } from "./WorldEmergingMap";
 import {
   A4PagePhotoSlot,
   getPagePhotos,
@@ -46,11 +42,9 @@ import {
 
 export function BulletinPreviewPart2({
   data,
-  mapMode = "hybrid",
   onChange,
 }: {
   data: BulletinData;
-  mapMode?: SatelliteMapMode;
   onChange?: (next: BulletinData) => void;
 }) {
   const { meta, rubricE, rubricF } = data;
@@ -708,10 +702,9 @@ export function BulletinPreviewPart2({
               </div>
             </div>
             <div className="col-span-5 h-44">
-              <TravelNoticeSatelliteMap
+              <TravelNoticeVectorMap
                 location={rubricF.travelNotice.location}
                 cityMarker={rubricF.travelNotice.cityMarker}
-                mapTypeId={mapMode}
               />
             </div>
           </div>
@@ -787,150 +780,228 @@ export function BulletinPreviewPart2({
         <BulletinPageFooter theme={theme} pageNumber={p + 7} />
       </div>
 
-      {/* BACK COVER: ANTI-KORUPSI & ANTI-GRATIFIKASI (Desain Editorial Terintegrasi) */}
+      {/* BACK COVER: ANTI-KORUPSI & ANTI-GRATIFIKASI (Desain Editorial Tajam & Artistik) */}
       <div
         data-theme={theme}
-        className={`a4-page text-white justify-between ${
+        className={`a4-page justify-between ${
           theme === "borneo-emas"
-            ? "bg-gradient-to-b from-[#143D32] via-[#1B2A22] to-[#1A140E]"
+            ? "bg-[#FFFDF7]"
             : theme === "nusantara-modern"
-            ? "bg-gradient-to-b from-[#0F294A] via-[#172554] to-[#081226]"
-            : "bg-gradient-to-b from-[#064E3B] via-[#0B2D48] to-[#071929]"
+            ? "bg-[#F8FBFF]"
+            : "bg-white"
         }`}
       >
-        <KaltimPageBackdrop variant="dark" theme={theme} />
+        {/* Top Ulap Doyo Accent Strip */}
+        <div className="relative z-10">
+          <UlapDoyoRibbon theme={theme} className="h-3" />
+        </div>
 
-        {/* Top Executive Zona Integritas Masthead */}
-        <div className="relative z-10 px-9 pt-7 pb-3 flex items-center justify-between gap-4 border-b border-white/10">
-          <div className="bg-white rounded-xl px-4 py-2 shadow-sm">
-            <KemenkesBkkLogo compact />
+        {/* Crisp White Institutional Masthead with Large Official Logos */}
+        <div className="relative z-10 bg-white px-9 py-5 flex items-center justify-between gap-6 border-b border-slate-200">
+          <div className="flex items-center gap-4 shrink-0">
+            <img
+              src="/assets/aistudio/image_b05a8f74.png"
+              alt="Logo Kementerian Kesehatan BKK Balikpapan"
+              className="h-12 w-auto object-contain"
+            />
+            <div className="h-10 w-px bg-slate-200" aria-hidden="true" />
+            <img
+              src="/assets/aistudio/image_0ca854de.png"
+              alt="Logo Karantina Kesehatan Husada Adyatama"
+              className="h-14 w-auto object-contain"
+            />
           </div>
-          <div className="text-right space-y-0.5">
-            <div className="text-[10.5px] font-bold tracking-[0.18em] text-amber-300 uppercase">
+
+          <div className="text-right space-y-0.5 min-w-0">
+            <div
+              className={`text-[10px] font-bold tracking-[0.2em] uppercase ${
+                theme === "borneo-emas"
+                  ? "text-[#B45309]"
+                  : theme === "nusantara-modern"
+                  ? "text-[#1E40AF]"
+                  : "text-[#008080]"
+              }`}
+            >
               Zona Integritas · WBK / WBBM
             </div>
-            <div className="text-xs font-display font-bold text-white">
-              Balai Kekarantinaan Kesehatan Kelas I Balikpapan
+            <div className="text-xs font-display font-extrabold text-[#0B2D48] leading-snug">
+              Balai Kekarantinaan Kesehatan
+              <span className="block">Kelas I Balikpapan</span>
             </div>
-            <div className="text-[10px] text-teal-200/80">
-              Bersama Kita Cegah Penyebaran Penyakit & Praktik Korupsi
+            <div className="text-[10px] text-slate-500 font-medium">
+              Kementerian Kesehatan RI
             </div>
           </div>
         </div>
 
-        {/* Seamless Panorama Vector Artwork (Bandara, Kapal, & Perisai Tolak Gratifikasi) */}
-        <div className="relative z-10 px-6 pt-2">
-          <div className="w-full h-[250px]">
-            <AntiGratifikasiHeroSvg theme={theme} />
-          </div>
+        {/* Full-Width Sharp Geometric Poster Hero (Bandara, Kapal, Perisai Tolak Gratifikasi) */}
+        <div className="relative z-10 w-full h-[310px] shrink-0 overflow-hidden">
+          <AntiGratifikasiHeroSvg theme={theme} />
         </div>
 
-        {/* Editorial Integrity Statement */}
-        <div className="relative z-10 px-10 text-center space-y-2.5">
-          <div className="text-[10.5px] font-bold tracking-[0.22em] text-amber-300 uppercase">
-            Komitmen Pelayanan Publik Bebas Korupsi
+        {/* Editorial Content Area on Crisp High-Contrast Paper */}
+        <div className="relative z-10 flex-1 px-9 py-6 flex flex-col justify-between gap-5">
+          {/* Manifesto Headline */}
+          <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+            <div
+              className={`text-[10.5px] font-bold tracking-[0.22em] uppercase ${
+                theme === "borneo-emas"
+                  ? "text-[#B45309]"
+                  : theme === "nusantara-modern"
+                  ? "text-[#1E40AF]"
+                  : "text-[#006652]"
+              }`}
+            >
+              Komitmen Pelayanan Publik Bebas Korupsi
+            </div>
+            <h2
+              className={`font-display font-extrabold text-[30px] leading-[1.12] text-balance ${
+                theme === "borneo-emas"
+                  ? "text-[#143D32]"
+                  : theme === "nusantara-modern"
+                  ? "text-[#0F294A]"
+                  : "text-[#0B2D48]"
+              }`}
+            >
+              Tidak Menerima Suap dan/atau Gratifikasi dalam Bentuk Apapun
+            </h2>
+            <p className="text-[12px] text-slate-600 leading-relaxed max-w-lg mx-auto">
+              Seluruh jajaran BKK Kelas I Balikpapan menjunjung tinggi profesionalitas, akuntabilitas, dan transparansi pelayanan kekarantinaan kesehatan di pelabuhan laut dan bandar udara.
+            </p>
           </div>
-          <h2 className="font-display font-extrabold text-[27px] leading-[1.12] text-white text-balance max-w-xl mx-auto">
-            Tidak Menerima Suap dan/atau Gratifikasi dalam Bentuk Apapun
-          </h2>
-          <p className="text-[11.5px] text-slate-200 leading-relaxed max-w-lg mx-auto">
-            Seluruh jajaran BKK Kelas I Balikpapan menjunjung tinggi profesionalitas dan transparansi pelayanan kekarantinaan kesehatan di pelabuhan laut dan bandar udara.
-          </p>
-        </div>
 
-        {/* Saluran Pengaduan Resmi (Whistleblowing System) */}
-        <div className="relative z-10 px-9 space-y-3.5">
-          <div className="text-center text-[10px] font-semibold tracking-wider text-teal-200 uppercase">
-            Jika Mengetahui Potensi Suap atau Gratifikasi, Laporkan Melalui Kanal Resmi
-          </div>
+          {/* High-Contrast Solid Reporting Channel Cards */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+              <span className="text-[10px] font-bold tracking-[0.16em] text-slate-500 uppercase whitespace-nowrap">
+                Laporkan Potensi Suap atau Gratifikasi
+              </span>
+              <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+            </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-white/15 bg-white/8 p-4 flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center shrink-0">
-                <Phone className="w-5 h-5 text-emerald-300" />
+            <div className="grid grid-cols-2 gap-4">
+              <div
+                className={`rounded-2xl p-5 text-white flex items-center gap-4 ${
+                  theme === "borneo-emas"
+                    ? "bg-[#143D32]"
+                    : theme === "nusantara-modern"
+                    ? "bg-[#0D9488]"
+                    : "bg-[#006652]"
+                }`}
+              >
+                <div className="w-12 h-12 rounded-xl bg-amber-400 text-[#0B2D48] flex items-center justify-center shrink-0">
+                  <Phone className="w-6 h-6" strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold tracking-widest text-amber-200 uppercase">
+                    Halo Kemenkes
+                  </div>
+                  <div className="font-mono-num font-extrabold text-[28px] leading-tight text-white">
+                    1500-567
+                  </div>
+                  <div className="text-[10.5px] text-teal-50/90">
+                    Layanan Informasi & Pengaduan 24 Jam
+                  </div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <div className="text-[10px] font-semibold tracking-wider text-emerald-200 uppercase">
-                  Halo Kemenkes
+
+              <div
+                className={`rounded-2xl p-5 text-white flex items-center gap-4 ${
+                  theme === "borneo-emas"
+                    ? "bg-[#78350F]"
+                    : theme === "nusantara-modern"
+                    ? "bg-[#0F294A]"
+                    : "bg-[#0B2D48]"
+                }`}
+              >
+                <div className="w-12 h-12 rounded-xl bg-white text-[#0B2D48] flex items-center justify-center shrink-0">
+                  <Globe className="w-6 h-6" strokeWidth={2.2} />
                 </div>
-                <div className="font-mono-num font-extrabold text-2xl leading-tight text-white">
-                  1500-567
-                </div>
-                <div className="text-[10px] text-slate-300">
-                  Layanan Informasi & Pengaduan 24 Jam
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold tracking-widest text-amber-300 uppercase">
+                    Whistleblowing System
+                  </div>
+                  <div className="font-display font-extrabold text-[18px] leading-tight text-white whitespace-nowrap">
+                    wbs.kemkes.go.id
+                  </div>
+                  <div className="text-[10.5px] text-slate-200">
+                    https://wbs.kemkes.go.id · Rahasia Terjamin
+                  </div>
                 </div>
               </div>
             </div>
-
-            <div className="rounded-xl border border-white/15 bg-white/8 p-4 flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/35 flex items-center justify-center shrink-0">
-                <Globe className="w-5 h-5 text-amber-300" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
-                  Whistleblowing System
-                </div>
-                <div className="font-display font-bold text-base leading-tight text-white truncate">
-                  https://wbs.kemkes.go.id
-                </div>
-                <div className="text-[10px] text-slate-300">
-                  Kanal Pelaporan Terpadu & Kerahasiaan Terjamin
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* Tiga Pilar Nilai Integritas */}
-          <div className="grid grid-cols-3 gap-3 pt-1">
-            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
-              <ShieldCheck className="w-4.5 h-4.5 text-amber-300 shrink-0 mt-0.5" />
+          {/* Tiga Pilar Nilai Integritas (Open Editorial Hairline Layout) */}
+          <div className="border-t border-b border-slate-200 py-4 grid grid-cols-3 divide-x divide-slate-200">
+            <div className="pr-4 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-amber-100 text-[#B45309] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
               <div>
-                <div className="text-[11px] font-display font-bold text-white">
+                <div className="text-[11.5px] font-display font-bold text-[#0B2D48]">
                   Integritas Adalah Kita
                 </div>
-                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
+                <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
                   Menolak segala bentuk suap, pungli, dan gratifikasi.
                 </p>
               </div>
             </div>
-            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
-              <Handshake className="w-4.5 h-4.5 text-teal-300 shrink-0 mt-0.5" />
+            <div className="px-4 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-teal-100 text-[#006652] flex items-center justify-center shrink-0">
+                <Handshake className="w-5 h-5" />
+              </div>
               <div>
-                <div className="text-[11px] font-display font-bold text-white">
+                <div className="text-[11.5px] font-display font-bold text-[#0B2D48]">
                   Profesional Melayani
                 </div>
-                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
-                  Pelayanan cepat, objektif, dan berstandar mutu.
+                <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
+                  Pelayanan cepat, objektif, dan berstandar mutu tinggi.
                 </p>
               </div>
             </div>
-            <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-3 flex items-start gap-2.5">
-              <HeartHandshake className="w-4.5 h-4.5 text-sky-300 shrink-0 mt-0.5" />
+            <div className="pl-4 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-sky-100 text-[#0B2D48] flex items-center justify-center shrink-0">
+                <HeartHandshake className="w-5 h-5" />
+              </div>
               <div>
-                <div className="text-[11px] font-display font-bold text-white">
+                <div className="text-[11.5px] font-display font-bold text-[#0B2D48]">
                   Sehat Bersama Kita Bisa
                 </div>
-                <p className="text-[9.5px] text-slate-300 leading-snug mt-0.5">
+                <p className="text-[10px] text-slate-600 leading-snug mt-0.5">
                   Sinergi menjaga ketahanan kesehatan di pintu masuk.
                 </p>
               </div>
             </div>
           </div>
+
+          {/* Institutional Metadata Row */}
+          <div className="flex items-center justify-between text-[10.5px] text-slate-500">
+            <div className="flex items-center gap-2 font-semibold text-[#0B2D48]">
+              <span>bkkbalikpapan.id</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>@bkkbalikpapan</span>
+            </div>
+            <div className="text-right font-medium">
+              Balai Kekarantinaan Kesehatan Kelas I Balikpapan · Kalimantan Timur
+            </div>
+          </div>
         </div>
 
-        {/* Bottom Ulap Doyo & Institutional Colophon */}
-        <div className="relative z-10 pt-2">
+        {/* Bottom Ulap Doyo & Executive Footer Band */}
+        <div className="relative z-10">
           <UlapDoyoRibbon theme={theme} />
           <div
-            className={`px-9 py-3.5 flex items-center justify-between text-xs font-display font-bold ${
+            className={`px-9 py-4 flex items-center justify-between text-xs font-display font-bold text-white ${
               theme === "borneo-emas"
-                ? "bg-[#111915]"
+                ? "bg-[#143D32]"
                 : theme === "nusantara-modern"
-                ? "bg-[#071124]"
-                : "bg-[#061829]"
+                ? "bg-[#0F294A]"
+                : "bg-[#0B2D48]"
             }`}
           >
-            <span className="tracking-widest text-white">BERAKHLAK</span>
+            <span className="tracking-widest">BERAKHLAK</span>
             <span className="text-amber-300">Berani Jujur Hebat · Tolak Suap & Gratifikasi</span>
             <span className="text-teal-200">KUBANGUN · KUJAGA · KUBELA</span>
           </div>

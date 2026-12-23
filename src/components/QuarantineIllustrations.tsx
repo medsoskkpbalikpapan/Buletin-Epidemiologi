@@ -417,184 +417,361 @@ export function VectorSurveillanceBannerSvg({
 }
 
 /**
- * Ilustrasi vektor terintegrasi tanpa bingkai kotak untuk Sampul Belakang
+ * Ilustrasi vektor poster editorial tajam (tanpa efek blur / kabut) untuk Sampul Belakang
  * Anti-Korupsi & Tolak Gratifikasi BKK Kelas I Balikpapan:
- * memadukan Bandara SAMS Sepinggan, Kapal Karantina, dan Perisai Tolak Suap/Gratifikasi.
+ * memadukan Bandara SAMS Sepinggan, Pelabuhan Laut Balikpapan, dan Perisai Tolak Gratifikasi.
  */
 export function AntiGratifikasiHeroSvg({ theme }: { theme?: BulletinThemeId }) {
   const t = resolveTheme(theme);
-  const accent =
-    t === "borneo-emas" ? "#FBBF24" : t === "nusantara-modern" ? "#38BDF8" : "#2DD4BF";
-  const accentSoft =
-    t === "borneo-emas" ? "#F59E0B" : t === "nusantara-modern" ? "#60A5FA" : "#14B8A6";
-  const deepInk =
-    t === "borneo-emas" ? "#143D32" : t === "nusantara-modern" ? "#0F294A" : "#0B2D48";
+
+  const palette =
+    t === "borneo-emas"
+      ? {
+          bgTop: "#143D32",
+          bgBot: "#0B241E",
+          band: "#1D4E3F",
+          ray: "#FBBF24",
+          sea1: "#0F5132",
+          sea2: "#166534",
+          accent: "#F59E0B",
+          accentLight: "#FDE68A",
+          shieldInner: "#0F2F26",
+          labelBg: "#0B241E",
+        }
+      : t === "nusantara-modern"
+      ? {
+          bgTop: "#0F294A",
+          bgBot: "#091A31",
+          band: "#173C6A",
+          ray: "#38BDF8",
+          sea1: "#0369A1",
+          sea2: "#0284C7",
+          accent: "#38BDF8",
+          accentLight: "#BAE6FD",
+          shieldInner: "#0B2240",
+          labelBg: "#091A31",
+        }
+      : {
+          bgTop: "#0B2D48",
+          bgBot: "#061D30",
+          band: "#124262",
+          ray: "#F59E0B",
+          sea1: "#006652",
+          sea2: "#0D9488",
+          accent: "#14B8A6",
+          accentLight: "#99F6E4",
+          shieldInner: "#082238",
+          labelBg: "#061D30",
+        };
 
   return (
     <svg
-      viewBox="0 0 640 255"
-      className="w-full h-full"
-      aria-label="Ilustrasi Integritas Tolak Gratifikasi di Bandara dan Pelabuhan Balikpapan"
+      viewBox="0 0 794 310"
+      className="w-full h-full block"
+      preserveAspectRatio="xMidYMid slice"
+      aria-label="Ilustrasi Integritas Tolak Gratifikasi di Bandara SAMS Sepinggan dan Pelabuhan Laut Balikpapan"
     >
       <defs>
-        <radialGradient id={`antiHalo-${t}`} cx="50%" cy="48%" r="45%">
-          <stop offset="0%" stopColor={accent} stopOpacity="0.28" />
-          <stop offset="65%" stopColor={accentSoft} stopOpacity="0.08" />
-          <stop offset="100%" stopColor={accentSoft} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`shieldFill-${t}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1E293B" stopOpacity="0.92" />
-          <stop offset="100%" stopColor={deepInk} stopOpacity="0.98" />
+        <linearGradient id={`posterBg-${t}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={palette.bgTop} />
+          <stop offset="100%" stopColor={palette.bgBot} />
         </linearGradient>
-        <linearGradient id={`goldRim-${t}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`posterGold-${t}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FDE047" />
           <stop offset="50%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#FBBF24" />
+          <stop offset="100%" stopColor="#D97706" />
         </linearGradient>
+        <linearGradient id={`posterRed-${t}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#EF4444" />
+          <stop offset="100%" stopColor="#B91C1C" />
+        </linearGradient>
+        <clipPath id={`posterClip-${t}`}>
+          <rect width="794" height="310" />
+        </clipPath>
       </defs>
 
-      {/* Soft seamless radial light aura */}
-      <ellipse cx="320" cy="126" rx="280" ry="118" fill={`url(#antiHalo-${t})`} />
+      <g clipPath={`url(#posterClip-${t})`}>
+        {/* Solid deep architectural backdrop */}
+        <rect width="794" height="310" fill={`url(#posterBg-${t})`} />
 
-      {/* Subtle architectural meridian arcs */}
-      <g fill="none" stroke={accent} strokeOpacity="0.16" strokeWidth="1.2">
-        <circle cx="320" cy="128" r="96" strokeDasharray="4 6" />
-        <circle cx="320" cy="128" r="134" strokeDasharray="2 8" />
-        <path d="M40 205 Q180 155 320 185 T600 170" />
-      </g>
+        {/* Crisp geometric sunburst rays emanating from center shield (hard edges, zero blur) */}
+        <g fill={palette.ray} fillOpacity="0.065">
+          <polygon points="397,158 -20,0 90,0" />
+          <polygon points="397,158 180,0 265,0" />
+          <polygon points="397,158 345,0 449,0" />
+          <polygon points="397,158 529,0 614,0" />
+          <polygon points="397,158 704,0 814,0" />
+          <polygon points="397,158 -20,120 -20,205" />
+          <polygon points="397,158 814,120 814,205" />
+        </g>
 
-      {/* Left: Bandara SAMS Sepinggan Terminal & Commercial Aircraft */}
-      <g transform="translate(18, 62)" opacity="0.92">
-        {/* Flight path arc */}
-        <path
-          d="M12 46 Q92 -10 175 18"
-          fill="none"
-          stroke={accent}
-          strokeWidth="1.6"
-          strokeDasharray="5 5"
-          strokeOpacity="0.6"
-        />
-        {/* Airplane */}
-        <g transform="translate(88, -6)" className="anim-plane-glide">
+        {/* Crisp architectural horizon band & golden divider rings */}
+        <rect x="0" y="218" width="794" height="92" fill={palette.band} />
+        <line x1="0" y1="218" x2="794" y2="218" stroke="#F59E0B" strokeWidth="2" strokeOpacity="0.7" />
+
+        {/* Crisp geometric framing arcs around shield */}
+        <circle cx="397" cy="150" r="126" fill="none" stroke={palette.accentLight} strokeWidth="1.2" strokeOpacity="0.32" />
+        <circle cx="397" cy="150" r="144" fill="none" stroke="#FBBF24" strokeWidth="1" strokeDasharray="6 6" strokeOpacity="0.45" />
+
+        {/* Subtle Dayak diamond pattern accents along top-left & top-right corners */}
+        <g fill="none" stroke="#FBBF24" strokeWidth="1.4" strokeOpacity="0.45">
+          <polygon points="34,26 48,40 34,54 20,40" />
+          <polygon points="34,34 40,40 34,46 28,40" fill="#FBBF24" fillOpacity="0.3" />
+          <polygon points="760,26 774,40 760,54 746,40" />
+          <polygon points="760,34 766,40 760,46 754,40" fill="#FBBF24" fillOpacity="0.3" />
+        </g>
+
+        {/* LEFT SCENE: BANDARA SAMS SEPINGGAN & COMMERCIAL AIRCRAFT */}
+        <g transform="translate(26, 48)">
+          {/* Crisp dashed flight path */}
           <path
-            d="M4 18 L58 10 C67 9 74 11.5 76 15 C74 18.5 65 20.5 54 20.5 L7 21 Z"
-            fill="#F8FAFC"
-            stroke={deepInk}
-            strokeWidth="1.2"
+            d="M16 90 Q112 4 232 34"
+            fill="none"
+            stroke="#FDE047"
+            strokeWidth="2"
+            strokeDasharray="6 5"
           />
-          <polygon points="6,18 1,6 13,6 19,16" fill={accentSoft} />
-          <polygon points="30,17 45,28 54,28 42,17" fill={accent} />
-          <line x1="20" y1="16.5" x2="55" y2="13" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+
+          {/* Crisp Commercial Airplane */}
+          <g transform="translate(86, 12)" className="anim-plane-glide">
+            {/* Fuselage */}
+            <path
+              d="M8 25 L82 11 C95 9 104 13 106 18 C103 23 93 26 78 27 L10 29 Z"
+              fill="#FFFFFF"
+              stroke={palette.bgBot}
+              strokeWidth="1.5"
+            />
+            {/* Tail Fin */}
+            <polygon points="10,25 2,6 18,6 28,22" fill={palette.accent} stroke={palette.bgBot} strokeWidth="1.2" />
+            {/* Far Wing */}
+            <polygon points="48,18 62,6 74,6 60,16" fill="#CBD5E1" />
+            {/* Near Wing */}
+            <polygon points="42,22 62,38 76,38 58,21" fill="#F59E0B" stroke={palette.bgBot} strokeWidth="1.2" />
+            {/* Cabin Stripe */}
+            <line x1="26" y1="22.5" x2="80" y2="15.5" stroke={palette.bgTop} strokeWidth="2.4" strokeLinecap="round" />
+            {/* Cockpit Window */}
+            <polygon points="86,12.5 96,14 96,18 86,17.5" fill="#0EA5E9" />
+          </g>
+
+          {/* Stylized Borneo Hills Behind Terminal */}
+          <path d="M0 170 L68 122 L134 156 L192 128 L244 170 Z" fill={palette.bgBot} fillOpacity="0.65" />
+
+          {/* ATC Control Tower */}
+          <g transform="translate(154, 72)">
+            <rect x="8" y="24" width="16" height="74" fill="#F8FAFC" stroke={palette.bgBot} strokeWidth="1.5" />
+            <rect x="12" y="34" width="8" height="58" fill="#CBD5E1" />
+            <polygon points="-2,24 34,24 28,8 4,8" fill={palette.accent} stroke={palette.bgBot} strokeWidth="1.5" />
+            <rect x="3" y="13" width="26" height="7" fill="#E0F2FE" />
+            <line x1="16" y1="0" x2="16" y2="8" stroke="#FDE047" strokeWidth="2" />
+            <circle cx="16" cy="0" r="2.5" fill="#FDE047" />
+          </g>
+
+          {/* SAMS Sepinggan Modern Sweeping Terminal Roof */}
+          <path d="M8 148 L152 122 L152 170 L8 170 Z" fill="#F8FAFC" stroke={palette.bgBot} strokeWidth="1.5" />
+          <path d="M188 128 L248 142 L248 170 L188 170 Z" fill="#E2E8F0" stroke={palette.bgBot} strokeWidth="1.5" />
+          <path d="M0 148 L158 118 L158 127 L4 155 Z" fill="#F59E0B" />
+          <path d="M186 124 L254 139 L254 146 L186 132 Z" fill="#F59E0B" />
+          {/* Crisp Terminal Glass Strip */}
+          {[22, 46, 70, 94, 118].map((wx) => (
+            <rect key={wx} x={wx} y={148 - wx * 0.14} width="17" height="19" fill="#0284C7" />
+          ))}
+          <rect x="196" y="146" width="18" height="18" fill="#0284C7" />
+          <rect x="220" y="149" width="18" height="15" fill="#0284C7" />
+
+          {/* Runway strip */}
+          <rect x="0" y="170" width="252" height="14" fill="#0F172A" />
+          <line x1="12" y1="177" x2="240" y2="177" stroke="#FDE047" strokeWidth="1.8" strokeDasharray="10 8" />
+
+          {/* Crisp Label Plate */}
+          <g transform="translate(8, 198)">
+            <rect width="234" height="28" rx="4" fill={palette.labelBg} stroke="#F59E0B" strokeWidth="1.2" />
+            <text
+              x="117"
+              y="18"
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight="800"
+              letterSpacing="1"
+              fill="#FFFFFF"
+              fontFamily="Outfit, sans-serif"
+            >
+              BANDARA SAMS SEPINGGAN
+            </text>
+          </g>
         </g>
 
-        {/* Terminal & ATC silhouette */}
-        <rect x="116" y="70" width="9" height="60" fill="#FFFFFF" fillOpacity="0.18" />
-        <polygon points="110,70 131,70 127,61 114,61" fill={accent} fillOpacity="0.85" />
-        <path d="M6 112 L114 96 L114 130 L6 130 Z" fill="#FFFFFF" fillOpacity="0.12" stroke="#FFFFFF" strokeOpacity="0.25" strokeWidth="1" />
-        <path d="M126 98 L194 108 L194 130 L126 130 Z" fill="#FFFFFF" fillOpacity="0.1" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1" />
-        <rect x="16" y="114" width="84" height="5" rx="1" fill={accent} fillOpacity="0.55" />
-        <text x="16" y="146" fontSize="8.5" fontWeight="700" fill="#E2E8F0" fillOpacity="0.85" fontFamily="Outfit, sans-serif">
-          BANDARA SAMS SEPINGGAN
-        </text>
-      </g>
+        {/* RIGHT SCENE: PELABUHAN LAUT BALIKPAPAN & KAPAL KARANTINA */}
+        <g transform="translate(516, 48)">
+          {/* Sun/Beacon Arc */}
+          <circle cx="192" cy="54" r="24" fill="#F59E0B" fillOpacity="0.9" />
+          <circle cx="192" cy="54" r="32" fill="none" stroke="#FDE047" strokeWidth="1.5" strokeDasharray="5 5" />
 
-      {/* Right: Pelabuhan Laut & Kapal Karantina */}
-      <g transform="translate(428, 72)" opacity="0.92">
-        {/* Water line */}
-        <path
-          d="M6 114 Q45 108 84 114 T162 114 T196 114"
-          fill="none"
-          stroke={accent}
-          strokeWidth="1.8"
-          strokeOpacity="0.7"
-          className="anim-wave-drift"
-        />
-        <path
-          d="M22 124 Q65 119 108 124 T182 124"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="1.2"
-          strokeOpacity="0.32"
-        />
+          {/* Port Crane Silhouette */}
+          <g transform="translate(186, 86)" stroke="#F8FAFC" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="22" y1="54" x2="22" y2="4" />
+            <line x1="36" y1="54" x2="36" y2="12" />
+            <line x1="4" y1="12" x2="54" y2="12" stroke="#F59E0B" strokeWidth="3" />
+            <line x1="22" y1="4" x2="54" y2="12" strokeWidth="1.4" />
+            <line x1="22" y1="4" x2="4" y2="12" strokeWidth="1.4" />
+            <line x1="16" y1="30" x2="42" y2="30" strokeWidth="1.4" />
+          </g>
 
-        {/* Quarantine Vessel */}
-        <g transform="translate(24, 52)" className="anim-ship-bob">
-          <path d="M6 38 L146 38 L134 56 L18 56 Z" fill="#FFFFFF" fillOpacity="0.18" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.2" />
-          <path d="M10 38 L142 38 L139 44 L13 44 Z" fill="#EF4444" fillOpacity="0.85" />
-          <rect x="24" y="25" width="92" height="13" rx="2" fill="#F8FAFC" fillOpacity="0.92" />
-          <rect x="36" y="13" width="44" height="12" rx="1.5" fill={accentSoft} />
-          <rect x="88" y="15" width="12" height="10" rx="1.5" fill="#FBBF24" />
-          <rect x="42" y="17" width="28" height="4" rx="1" fill="#0F172A" fillOpacity="0.75" />
-          {/* Yellow Quarantine Flag */}
-          <line x1="60" y1="13" x2="60" y2="2" stroke="#FFFFFF" strokeWidth="1.3" />
-          <rect x="60" y="2" width="12" height="7" fill="#FDE047" />
-        </g>
-        <text x="102" y="138" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#E2E8F0" fillOpacity="0.85" fontFamily="Outfit, sans-serif">
-          PELABUHAN LAUT BALIKPAPAN
-        </text>
-      </g>
+          {/* Layered Solid Sea Bands */}
+          <rect x="0" y="136" width="252" height="34" fill={palette.sea1} />
+          <path
+            d="M0 144 Q32 136 64 144 T128 144 T192 144 T252 144 L252 170 L0 170 Z"
+            fill={palette.sea2}
+          />
+          <rect x="0" y="168" width="252" height="16" fill="#0F172A" />
 
-      {/* Center Focal Emblem: Perisai Integritas & Tolak Suap/Gratifikasi */}
-      <g transform="translate(230, 18)">
-        {/* Laurel Wreath subtle backdrop */}
-        <path
-          d="M26 164 C4 134 2 90 24 54"
-          fill="none"
-          stroke="#FBBF24"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeDasharray="6 5"
-          opacity="0.65"
-        />
-        <path
-          d="M154 164 C176 134 178 90 156 54"
-          fill="none"
-          stroke="#FBBF24"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeDasharray="6 5"
-          opacity="0.65"
-        />
+          {/* Bold Quarantine Ship */}
+          <g transform="translate(18, 76)" className="anim-ship-bob">
+            {/* Hull */}
+            <path
+              d="M6 46 L180 46 L164 68 L22 68 Z"
+              fill="#F8FAFC"
+              stroke={palette.bgBot}
+              strokeWidth="1.6"
+            />
+            {/* Red Waterline Stripe */}
+            <path d="M12 56 L172 56 L164 68 L22 68 Z" fill="#DC2626" />
+            {/* Dark Hull Trim */}
+            <rect x="20" y="46" width="144" height="5" fill={palette.bgTop} />
+            {/* Decks */}
+            <rect x="30" y="30" width="108" height="16" rx="2" fill="#FFFFFF" stroke={palette.bgBot} strokeWidth="1.4" />
+            <rect x="44" y="16" width="56" height="14" rx="2" fill="#F1F5F9" stroke={palette.bgBot} strokeWidth="1.4" />
+            {/* Bridge Windows */}
+            <rect x="52" y="20" width="40" height="5.5" rx="1" fill="#0284C7" />
+            {/* Portholes */}
+            {[42, 58, 74, 90, 106, 122].map((px) => (
+              <circle key={px} cx={px} cy="38" r="2.6" fill={palette.bgTop} />
+            ))}
+            {/* Smokestack / Funnel */}
+            <rect x="110" y="10" width="18" height="20" rx="2" fill="#F59E0B" stroke={palette.bgBot} strokeWidth="1.4" />
+            <rect x="110" y="10" width="18" height="6" fill={palette.bgTop} />
+            {/* Quarantine Yellow Flag */}
+            <line x1="72" y1="16" x2="72" y2="-2" stroke="#FFFFFF" strokeWidth="1.8" />
+            <rect x="72" y="-2" width="18" height="11" fill="#FACC15" stroke={palette.bgBot} strokeWidth="1" />
+            {/* Green Medical Cross Emblem */}
+            <circle cx="150" cy="38" r="6.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.2" />
+            <rect x="148.5" y="34.2" width="3" height="7.6" fill="#FFFFFF" />
+            <rect x="146.2" y="36.5" width="7.6" height="3" fill="#FFFFFF" />
+          </g>
 
-        {/* Shield Body */}
-        <path
-          d="M90 10 L152 34 L152 104 C152 148 122 180 90 198 C58 180 28 148 28 104 L28 34 Z"
-          fill={`url(#shieldFill-${t})`}
-          stroke={`url(#goldRim-${t})`}
-          strokeWidth="3.2"
-        />
-        <path
-          d="M90 20 L142 40 L142 102 C142 140 116 168 90 184 C64 168 38 140 38 102 L38 40 Z"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeOpacity="0.2"
-          strokeWidth="1"
-        />
+          {/* Crisp Water Ripple Accent */}
+          <path
+            d="M12 162 Q42 156 72 162 T132 162 T192 162 T242 162"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="anim-wave-drift"
+          />
 
-        {/* Top Ribbon Banner inside Shield */}
-        <rect x="44" y="37" width="92" height="20" rx="4" fill="#DC2626" />
-        <text x="90" y="50.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#FFFFFF" fontFamily="Outfit, sans-serif" letterSpacing="0.8">
-          TOLAK GRATIFIKASI
-        </text>
-
-        {/* Crossed Gift Box + Envelope Symbol */}
-        <g transform="translate(52, 68)">
-          {/* Prohibited Circle */}
-          <circle cx="38" cy="40" r="34" fill="#0F172A" fillOpacity="0.55" stroke="#EF4444" strokeWidth="5" />
-          {/* Gift Box */}
-          <rect x="21" y="34" width="34" height="24" rx="2.5" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="1.2" />
-          <rect x="19" y="29" width="38" height="7" rx="1.5" fill="#2563EB" stroke="#93C5FD" strokeWidth="1.2" />
-          <rect x="35.5" y="29" width="5" height="29" fill="#FACC15" />
-          <path d="M38 29 C32 21 24 23 29 29 Z" fill="#FACC15" />
-          <path d="M38 29 C44 21 52 23 47 29 Z" fill="#FACC15" />
-          {/* Diagonal Slash */}
-          <line x1="15" y1="63" x2="61" y2="17" stroke="#EF4444" strokeWidth="5.5" strokeLinecap="round" />
+          {/* Crisp Label Plate */}
+          <g transform="translate(10, 198)">
+            <rect width="234" height="28" rx="4" fill={palette.labelBg} stroke="#F59E0B" strokeWidth="1.2" />
+            <text
+              x="117"
+              y="18"
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight="800"
+              letterSpacing="1"
+              fill="#FFFFFF"
+              fontFamily="Outfit, sans-serif"
+            >
+              PELABUHAN LAUT BALIKPAPAN
+            </text>
+          </g>
         </g>
 
-        {/* Bottom Check Seal */}
-        <text x="90" y="164" textAnchor="middle" fontSize="8" fontWeight="800" fill="#FDE047" fontFamily="Outfit, sans-serif" letterSpacing="1.2">
-          WBK · WBBM
-        </text>
+        {/* CENTERPIECE: CRISP HERALDIC ANTI-GRATIFIKASI SHIELD */}
+        <g transform="translate(297, 22)">
+          {/* Crisp Solid Gold Laurel Leaves Left */}
+          <g fill="#FBBF24">
+            <ellipse cx="18" cy="186" rx="10" ry="4.5" transform="rotate(-38 18 186)" />
+            <ellipse cx="10" cy="166" rx="10" ry="4.5" transform="rotate(-55 10 166)" />
+            <ellipse cx="7" cy="144" rx="10" ry="4.5" transform="rotate(-70 7 144)" />
+            <ellipse cx="10" cy="122" rx="10" ry="4.5" transform="rotate(-84 10 122)" />
+            <ellipse cx="18" cy="100" rx="10" ry="4.5" transform="rotate(-100 18 100)" />
+            <ellipse cx="30" cy="80" rx="9" ry="4" transform="rotate(-118 30 80)" />
+          </g>
+          {/* Crisp Solid Gold Laurel Leaves Right */}
+          <g fill="#FBBF24">
+            <ellipse cx="182" cy="186" rx="10" ry="4.5" transform="rotate(38 182 186)" />
+            <ellipse cx="190" cy="166" rx="10" ry="4.5" transform="rotate(55 190 166)" />
+            <ellipse cx="193" cy="144" rx="10" ry="4.5" transform="rotate(70 193 144)" />
+            <ellipse cx="190" cy="122" rx="10" ry="4.5" transform="rotate(84 190 122)" />
+            <ellipse cx="182" cy="100" rx="10" ry="4.5" transform="rotate(100 182 100)" />
+            <ellipse cx="170" cy="80" rx="9" ry="4" transform="rotate(118 170 80)" />
+          </g>
+
+          {/* Shield Outer Gold Frame */}
+          <path
+            d="M100 12 L176 40 L176 128 C176 184 140 222 100 246 C60 222 24 184 24 128 L24 40 Z"
+            fill={palette.shieldInner}
+            stroke={`url(#posterGold-${t})`}
+            strokeWidth="6"
+          />
+          {/* Crisp Inner White Keyline */}
+          <path
+            d="M100 24 L164 48 L164 125 C164 174 134 208 100 230 C66 208 36 174 36 125 L36 48 Z"
+            fill="#FFFFFF"
+            stroke={palette.bgTop}
+            strokeWidth="1.5"
+          />
+
+          {/* Bold Red Top Banner */}
+          <rect x="40" y="54" width="120" height="27" rx="4" fill={`url(#posterRed-${t})`} />
+          <text
+            x="100"
+            y="71.5"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            letterSpacing="0.8"
+            fill="#FFFFFF"
+            fontFamily="Outfit, sans-serif"
+          >
+            TOLAK GRATIFIKASI
+          </text>
+
+          {/* Ultra-Crisp Prohibited Gift Box Emblem */}
+          <g transform="translate(56, 92)">
+            {/* Gift Box */}
+            <rect x="22" y="34" width="44" height="32" rx="3" fill="#0B2D48" />
+            <rect x="19" y="27" width="50" height="10" rx="2" fill="#1E40AF" />
+            <rect x="40.5" y="27" width="7" height="39" fill="#FBBF24" />
+            <path d="M44 27 C34 14 23 19 32 27 Z" fill="#FBBF24" />
+            <path d="M44 27 C54 14 65 19 56 27 Z" fill="#FBBF24" />
+            {/* Bold Red Prohibition Circle & Slash */}
+            <circle cx="44" cy="44" r="40" fill="none" stroke="#DC2626" strokeWidth="7.5" />
+            <line x1="16" y1="72" x2="72" y2="16" stroke="#DC2626" strokeWidth="7.5" strokeLinecap="round" />
+          </g>
+
+          {/* Sharp Bottom Ribbon Label */}
+          <rect x="52" y="186" width="96" height="20" rx="3" fill={palette.bgTop} />
+          <text
+            x="100"
+            y="199.5"
+            textAnchor="middle"
+            fontSize="9.5"
+            fontWeight="800"
+            letterSpacing="1.6"
+            fill="#FDE047"
+            fontFamily="Outfit, sans-serif"
+          >
+            WBK · WBBM
+          </text>
+        </g>
+
+        {/* Bottom crisp diamond divider line */}
+        <g transform="translate(397, 294)">
+          <line x1="-260" y1="0" x2="-16" y2="0" stroke="#FBBF24" strokeWidth="1.5" strokeOpacity="0.65" />
+          <line x1="16" y1="0" x2="260" y2="0" stroke="#FBBF24" strokeWidth="1.5" strokeOpacity="0.65" />
+          <polygon points="0,-7 8,0 0,7 -8,0" fill="#FBBF24" />
+        </g>
       </g>
     </svg>
   );

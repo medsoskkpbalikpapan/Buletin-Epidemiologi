@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   Printer,
-  Satellite,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -15,7 +14,6 @@ import { compressImageToDataUrl } from "../utils/imageUpload";
 import { BULLETIN_THEMES, resolveTheme } from "./BulletinTheme";
 import { BulletinPreviewPart1 } from "./BulletinPreviewPart1";
 import { BulletinPreviewPart2 } from "./BulletinPreviewPart2";
-import { SatelliteMapProvider, SatelliteMapMode } from "./SatelliteMaps";
 import {
   getActivePagePhotoDefinitions,
   PagePhotoEditorCard,
@@ -32,7 +30,6 @@ export function BulletinPreview({
   data: BulletinData;
   onChange: (next: BulletinData) => void;
 }) {
-  const [mapMode, setMapMode] = useState<SatelliteMapMode>("hybrid");
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false);
 
   const activeTheme = resolveTheme(data.meta.theme);
@@ -71,7 +68,7 @@ export function BulletinPreview({
               Live Preview Buletin Utuh (Format A4 Siap Cetak)
             </h2>
             <p className="text-xs text-slate-600">
-              Pilih template tampilan mingguan, mode peta satelit, dan foto dokumentasi tiap halaman sebelum menyimpan PDF.
+              Pilih template tampilan mingguan dan foto dokumentasi tiap halaman sebelum menyimpan PDF.
             </p>
           </div>
 
@@ -141,33 +138,6 @@ export function BulletinPreview({
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
             </button>
-
-            {/* Satellite Layer Mode Selector */}
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
-              <Satellite className="w-3.5 h-3.5 text-[#008080] ml-1.5 mr-0.5" />
-              <button
-                type="button"
-                onClick={() => setMapMode("hybrid")}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  mapMode === "hybrid"
-                    ? "bg-white text-[#0B2D48] shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Satelit + Label
-              </button>
-              <button
-                type="button"
-                onClick={() => setMapMode("satellite")}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  mapMode === "satellite"
-                    ? "bg-white text-[#0B2D48] shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Satelit Murni
-              </button>
-            </div>
           </div>
         </div>
 
@@ -268,27 +238,23 @@ export function BulletinPreview({
         )}
       </div>
 
-      {/* A4 Pages Container wrapped in SatelliteMapProvider */}
-      <SatelliteMapProvider>
-        <motion.div
-          key={activeTheme}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-          className="print-only-container flex flex-col items-center gap-8 py-4 overflow-x-auto"
-        >
-          <BulletinPreviewPart1
-            data={data}
-            mapMode={mapMode}
-            onChange={onChange}
-          />
-          <BulletinPreviewPart2
-            data={data}
-            mapMode={mapMode}
-            onChange={onChange}
-          />
-        </motion.div>
-      </SatelliteMapProvider>
+      {/* A4 Pages Container */}
+      <motion.div
+        key={activeTheme}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="print-only-container flex flex-col items-center gap-8 py-4 overflow-x-auto"
+      >
+        <BulletinPreviewPart1
+          data={data}
+          onChange={onChange}
+        />
+        <BulletinPreviewPart2
+          data={data}
+          onChange={onChange}
+        />
+      </motion.div>
     </div>
   );
 }

@@ -44,10 +44,7 @@ import {
   KaltimPageBackdrop,
   UlapDoyoRibbon,
 } from "./KaltimOrnaments";
-import {
-  BalikpapanPortsSatelliteMap,
-  SatelliteMapMode,
-} from "./SatelliteMaps";
+import { BalikpapanPortsVectorMap } from "./KaltimVectorMaps";
 import {
   A4PagePhotoSlot,
   getPagePhotos,
@@ -58,11 +55,9 @@ import {
 
 export function BulletinPreviewPart1({
   data,
-  mapMode = "hybrid",
   onChange,
 }: {
   data: BulletinData;
-  mapMode?: SatelliteMapMode;
   onChange?: (next: BulletinData) => void;
 }) {
   const { meta, rubricA, rubricB, rubricC } = data;
@@ -742,11 +737,11 @@ export function BulletinPreviewPart1({
             </div>
           </div>
 
-          {/* Satellite Map */}
+          {/* Print-Ready Vector Map */}
           <div className="border border-slate-200 rounded-lg p-3 bg-white/95 grid grid-cols-12 gap-3 items-center">
             <div className="col-span-4 space-y-2">
               <div className="font-display font-bold text-xs text-[#0B2D48]">
-                PETA SATELIT SEBARAN PELABUHAN PENGAWASAN
+                PETA SEBARAN PELABUHAN PENGAWASAN
               </div>
               <ul className="space-y-1.5 text-[10.5px] text-slate-700">
                 <li className="font-semibold text-[#008080]">• Wilker Pelabuhan Laut Balikpapan</li>
@@ -755,7 +750,7 @@ export function BulletinPreviewPart1({
               </ul>
             </div>
             <div className="col-span-8 h-[170px]">
-              <BalikpapanPortsSatelliteMap mapTypeId={mapMode} />
+              <BalikpapanPortsVectorMap />
             </div>
           </div>
 

@@ -621,3 +621,296 @@ export function MbgRegionsVectorMap({
     </svg>
   );
 }
+
+// Precompute Ports Coastal Map (465 x 170) matching col-span-8 h-[170px] on Halaman 1
+const PORTS_WIDTH = 465;
+const PORTS_HEIGHT = 170;
+const PORTS_COAST_MAP = (() => {
+  const focusFeatures: FeatureCollection<Geometry, KaltimProps> = {
+    type: "FeatureCollection",
+    features: [
+      ...KALTIM_FC.features.filter((f) =>
+        ["Balikpapan", "Penajam Paser Utara", "Paser"].includes(
+          f.properties?.kabkot ?? ""
+        )
+      ),
+      {
+        type: "Feature",
+        properties: { kabkot: "_ne" },
+        geometry: { type: "Point", coordinates: [117.32, -0.78] },
+      },
+      {
+        type: "Feature",
+        properties: { kabkot: "_sw" },
+        geometry: { type: "Point", coordinates: [115.65, -2.28] },
+      },
+    ],
+  };
+
+  const projection = geoMercator().fitExtent(
+    [
+      [14, 12],
+      [284, 158],
+    ],
+    focusFeatures
+  );
+  const pathGenerator = geoPath(projection);
+
+  const shapes = KALTIM_FC.features.map((feat, idx) => {
+    const name = feat.properties?.kabkot ?? `Reg-${idx}`;
+    return {
+      name,
+      d: pathGenerator(feat) ?? "",
+    };
+  });
+
+  const projectPort = (lng: number, lat: number): [number, number] => {
+    const p = projection([lng, lat]);
+    return p ? [p[0], p[1]] : [180, 80];
+  };
+
+  const ports = [
+    {
+      id: "samboja",
+      name: "Pelabuhan Kuala Samboja",
+      subtitle: "Wilker Kuala Samboja · Kukar",
+      color: "#F59E0B",
+      stroke: "#FCD34D",
+      point: projectPort(117.078, -0.962),
+      ly: 40,
+    },
+    {
+      id: "bpn",
+      name: "Wilker Pel. Laut Balikpapan",
+      subtitle: "Pos Pengawasan Semayang",
+      color: "#008080",
+      stroke: "#5EEAD4",
+      point: projectPort(116.806, -1.275),
+      ly: 84,
+    },
+    {
+      id: "paser",
+      name: "Pelabuhan Tana Paser",
+      subtitle: "Wilker Pondong · Kab. Paser",
+      color: "#0B2D48",
+      stroke: "#93C5FD",
+      point: projectPort(116.298, -1.898),
+      ly: 128,
+    },
+  ];
+
+  return { shapes, ports };
+})();
+
+/**
+ * Peta vektor pesisir Kalimantan Timur siap cetak (non-satelit)
+ * untuk Halaman Pengawasan Faktor Risiko Alat Angkut Laut (Halaman 1).
+ */
+export function BalikpapanPortsVectorMap() {
+  const [pSamboja, pBpn, pPaser] = PORTS_COAST_MAP.ports;
+  const routePath = `M ${pSamboja.point[0]} ${pSamboja.point[1]} Q ${
+    pBpn.point[0] + 24
+  } ${pBpn.point[1] - 4}, ${pBpn.point[0]} ${pBpn.point[1]} Q ${
+    pBpn.point[0] + 10
+  } ${pPaser.point[1] - 10}, ${pPaser.point[0]} ${pPaser.point[1]}`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${PORTS_WIDTH} ${PORTS_HEIGHT}`}
+      className="w-full h-full rounded-lg border border-[#BFDBFE] block"
+      aria-label="Peta Vektor Sebaran Pelabuhan Pengawasan BKK Kelas I Balikpapan"
+    >
+      <defs>
+        <linearGradient id="portsOceanGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#EFF6FF" />
+          <stop offset="100%" stopColor="#DBEAFE" />
+        </linearGradient>
+        <clipPath id="portsMapClip">
+          <rect width={PORTS_WIDTH} height={PORTS_HEIGHT} />
+        </clipPath>
+      </defs>
+
+      <g clipPath="url(#portsMapClip)">
+        {/* Ocean backdrop */}
+        <rect width={PORTS_WIDTH} height={PORTS_HEIGHT} fill="url(#portsOceanGrad)" />
+        <GraticuleLines width={PORTS_WIDTH} height={PORTS_HEIGHT} stepX={54} stepY={42} />
+
+        {/* Real East Kalimantan Landmass & Regency Boundaries */}
+        <g>
+          {PORTS_COAST_MAP.shapes.map((shape) => {
+            let fill = "#E2E8F0";
+            let opacity = 0.85;
+            if (shape.name === "Balikpapan") {
+              fill = "#008080";
+              opacity = 0.9;
+            } else if (shape.name === "Kutai Kartanegara") {
+              fill = "#FDE68A";
+              opacity = 0.88;
+            } else if (shape.name === "Paser") {
+              fill = "#CBD5E1";
+              opacity = 0.95;
+            } else if (shape.name === "Penajam Paser Utara") {
+              fill = "#E2E8F0";
+              opacity = 0.9;
+            }
+
+            return (
+              <path
+                key={shape.name}
+                d={shape.d}
+                fill={fill}
+                fillOpacity={opacity}
+                stroke="#FFFFFF"
+                strokeWidth="1.2"
+              >
+                <title>{shape.name}</title>
+              </path>
+            );
+          })}
+        </g>
+
+        {/* Maritime Route Connecting the 3 Supervised Ports */}
+        <path
+          d={routePath}
+          fill="none"
+          stroke="#0B2D48"
+          strokeWidth="1.3"
+          strokeDasharray="4 3"
+          strokeOpacity="0.55"
+        />
+
+        {/* Subtle Makassar Strait Label */}
+        <text
+          x="212"
+          y="148"
+          fontSize="7"
+          fontWeight="700"
+          letterSpacing="1.2"
+          fontFamily="Outfit, Plus Jakarta Sans, sans-serif"
+          fill="#1E40AF"
+          opacity="0.45"
+        >
+          SELAT MAKASSAR
+        </text>
+
+        {/* Top-Left Title Badge */}
+        <g transform="translate(10, 10)">
+          <rect
+            width="136"
+            height="19"
+            rx="4"
+            fill="#FFFFFF"
+            fillOpacity="0.94"
+            stroke="#CBD5E1"
+            strokeWidth="0.7"
+          />
+          <text
+            x="8"
+            y="12.5"
+            fontSize="7.4"
+            fontWeight="800"
+            letterSpacing="0.5"
+            fontFamily="Outfit, Plus Jakarta Sans, sans-serif"
+            fill="#0B2D48"
+          >
+            PESISIR KALIMANTAN TIMUR
+          </text>
+        </g>
+
+        {/* Minimal Compass North Arrow */}
+        <g transform="translate(24, 146)">
+          <polygon points="0,-10 4,2 0,-1 -4,2" fill="#0B2D48" />
+          <text
+            x="0"
+            y="11"
+            textAnchor="middle"
+            fontSize="6.5"
+            fontWeight="800"
+            fill="#0B2D48"
+          >
+            U
+          </text>
+        </g>
+
+        {/* Port Pins, Leader Lines & Crisp Callout Cards */}
+        <g>
+          <text
+            x="284"
+            y="18"
+            fontSize="7.2"
+            fontWeight="800"
+            letterSpacing="0.6"
+            fontFamily="Outfit, Plus Jakarta Sans, sans-serif"
+            fill="#0B2D48"
+            opacity="0.8"
+          >
+            TITIK PELABUHAN PENGAWASAN
+          </text>
+
+          {PORTS_COAST_MAP.ports.map((port) => {
+            const [px, py] = port.point;
+            return (
+              <g key={port.id}>
+                <polyline
+                  points={`${px},${py} 266,${port.ly} 282,${port.ly}`}
+                  fill="none"
+                  stroke="#0B2D48"
+                  strokeWidth="0.95"
+                  strokeOpacity="0.65"
+                />
+                <circle
+                  cx={px}
+                  cy={py}
+                  r="6"
+                  fill={port.color}
+                  fillOpacity="0.24"
+                />
+                <circle
+                  cx={px}
+                  cy={py}
+                  r="4.2"
+                  fill={port.color}
+                  stroke="#FFFFFF"
+                  strokeWidth="1.4"
+                />
+                <circle cx={px} cy={py} r="1.4" fill="#FACC15" />
+
+                <rect
+                  x="284"
+                  y={port.ly - 14}
+                  width="170"
+                  height="28"
+                  rx="5"
+                  fill="#FFFFFF"
+                  stroke={port.stroke}
+                  strokeWidth="1"
+                />
+                <circle cx="295" cy={port.ly} r="4" fill={port.color} />
+                <text
+                  x="305"
+                  y={port.ly - 2}
+                  fontSize="8.2"
+                  fontWeight="800"
+                  fontFamily="Outfit, Plus Jakarta Sans, sans-serif"
+                  fill="#0B2D48"
+                >
+                  {port.name}
+                </text>
+                <text
+                  x="305"
+                  y={port.ly + 8.5}
+                  fontSize="6.9"
+                  fontWeight="600"
+                  fontFamily="Outfit, Plus Jakarta Sans, sans-serif"
+                  fill="#475569"
+                >
+                  {port.subtitle}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      </g>
+    </svg>
+  );
+}
