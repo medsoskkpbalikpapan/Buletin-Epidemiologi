@@ -12,9 +12,14 @@ import {
   FlaskConical,
   ArrowRight,
   ImagePlus,
+  Quote,
 } from "lucide-react";
 import { BulletinData, EnvActivityKey, PagePhotoLayout } from "../types/bulletin";
-import { ENV_ACTIVITY_LABELS, normalizeRubricD } from "../data/defaultBulletin";
+import {
+  ENV_ACTIVITY_LABELS,
+  normalizeEditorial,
+  normalizeRubricD,
+} from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { compressImageToDataUrl } from "../utils/imageUpload";
 import { resolveTheme } from "./BulletinTheme";
@@ -61,6 +66,7 @@ export function BulletinPreviewPart1({
   onChange?: (next: BulletinData) => void;
 }) {
   const { meta, rubricA, rubricB, rubricC } = data;
+  const editorial = normalizeEditorial(data.editorial);
   const rubricD = normalizeRubricD(data.rubricD);
   const activeEnv = rubricD.activeActivities;
   const postDStart = 7 + activeEnv.length;
@@ -643,6 +649,253 @@ export function BulletinPreviewPart1({
           </div>
         </div>
       </div>
+
+      {/* SELAYANG PANDANG KEPALA BALAI & SUSUNAN REDAKSI */}
+      {editorial.enabled !== false && (
+        <div data-theme={theme} className="a4-page bg-white flex flex-col">
+          <KaltimPageBackdrop theme={theme} />
+          <div className="relative z-10 flex flex-col flex-1">
+            {/* Top accent ribbon */}
+            <UlapDoyoRibbon theme={theme} />
+
+            {/* Clean institutional masthead */}
+            <div className="px-9 pt-5 pb-3.5 border-b border-slate-200 flex items-center justify-between gap-4 bg-white/95">
+              <img
+                src="/assets/aistudio/image_b05a8f74.png"
+                alt="Logo Kemenkes BKK Balikpapan"
+                className="h-9 w-auto object-contain"
+              />
+              <div className="flex items-center gap-3">
+                <div className="text-right leading-tight">
+                  <div className="text-[9.5px] font-display font-bold tracking-widest uppercase text-[#008080]">
+                    SI-BEKANTAN · EDISI MINGGU {wk}
+                  </div>
+                  <div className="text-[10px] text-slate-600 font-medium">
+                    {meta.dateRange} · Tahun {meta.year}
+                  </div>
+                </div>
+                <img
+                  src="/assets/aistudio/image_0ca854de.png"
+                  alt="Logo Karantina Kesehatan Husada Adyatama"
+                  className="h-10 w-10 object-contain shrink-0"
+                />
+              </div>
+            </div>
+
+            {/* Body content */}
+            <div className="flex-1 px-9 py-6 flex flex-col justify-between gap-5">
+              {/* Top Section: Selayang Pandang */}
+              <div className="space-y-4">
+                <div className="flex items-end justify-between gap-4 border-b-2 pb-2.5 border-[#006652]">
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#008080]">
+                      Pengantar Kepala Balai
+                    </div>
+                    <h2 className="theme-heading font-display font-extrabold text-[26px] leading-tight text-[#006652]">
+                      {editorial.title || "Selayang Pandang"}
+                    </h2>
+                  </div>
+                  <div className="text-right text-[10px] text-slate-500 font-medium leading-snug shrink-0">
+                    <div>Balai Kekarantinaan Kesehatan</div>
+                    <div className="font-semibold text-[#0B2D48]">Kelas I Balikpapan</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-12 gap-6 items-start">
+                  {/* Head Portrait */}
+                  <div className="col-span-4 space-y-2.5">
+                    <div
+                      className={`rounded-xl overflow-hidden border-2 bg-slate-50 aspect-[3/4] flex items-center justify-center shadow-2xs ${
+                        theme === "borneo-emas"
+                          ? "border-[#D97706]/70"
+                          : theme === "nusantara-modern"
+                          ? "border-[#1E40AF]/60"
+                          : "border-[#008080]/60"
+                      }`}
+                    >
+                      {editorial.headPhotoDataUrl ? (
+                        <img
+                          src={editorial.headPhotoDataUrl}
+                          alt={editorial.headName || "Foto Kepala Balai"}
+                          className={`w-full h-full ${
+                            editorial.headPhotoFit === "contain"
+                              ? "object-contain p-1.5"
+                              : "object-cover object-top"
+                          }`}
+                        />
+                      ) : (
+                        <div className="text-center px-4 py-6 space-y-3">
+                          <img
+                            src="/assets/aistudio/image_0ca854de.png"
+                            alt="Karantina Kesehatan"
+                            className="w-16 h-16 mx-auto object-contain opacity-90"
+                          />
+                          <div className="text-[10px] font-semibold text-slate-500 leading-snug">
+                            Ruang Foto Resmi Kepala Balai Kekarantinaan Kesehatan Kelas I Balikpapan
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-center space-y-0.5 px-1">
+                      <div className="font-display font-bold text-xs text-[#0B2D48] leading-snug">
+                        {editorial.headName || "Kepala Balai"}
+                      </div>
+                      <div className="text-[9.5px] text-slate-600 leading-snug">
+                        {editorial.headTitle}
+                      </div>
+                      {editorial.headNip && editorial.headNip.trim() !== "" && (
+                        <div className="text-[9px] font-mono-num text-slate-500 pt-0.5">
+                          NIP. {editorial.headNip}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Greeting Message */}
+                  <div className="col-span-8 flex flex-col justify-between space-y-3.5 pt-0.5">
+                    <div className="relative pl-4 border-l-2 border-teal-200/90 space-y-2.5">
+                      <Quote
+                        className={`w-6 h-6 -ml-1 ${
+                          theme === "borneo-emas"
+                            ? "text-[#D97706]/50"
+                            : theme === "nusantara-modern"
+                            ? "text-[#1E40AF]/45"
+                            : "text-[#008080]/45"
+                        }`}
+                      />
+                      <div className="space-y-2.5 text-[11px] text-slate-700 leading-[1.68] text-justify">
+                        {(editorial.greetingMessage || "")
+                          .split(/\n{2,}/)
+                          .map((para) => para.trim())
+                          .filter(Boolean)
+                          .map((para, idx) => (
+                            <p key={idx} className="whitespace-pre-line">
+                              {para}
+                            </p>
+                          ))}
+                      </div>
+                    </div>
+
+                    {editorial.closingQuote && editorial.closingQuote.trim() !== "" && (
+                      <div
+                        className={`rounded-r-lg border-l-4 px-4 py-2.5 text-[10.5px] italic font-medium leading-relaxed ${
+                          theme === "borneo-emas"
+                            ? "border-[#D97706] bg-amber-50/75 text-[#78350F]"
+                            : theme === "nusantara-modern"
+                            ? "border-[#1E40AF] bg-blue-50/70 text-[#0F294A]"
+                            : "border-[#008080] bg-teal-50/75 text-[#064E3B]"
+                        }`}
+                      >
+                        “{editorial.closingQuote}”
+                      </div>
+                    )}
+
+                    <div className="pt-1 text-right text-[10px] text-slate-600">
+                      <div>Balikpapan, {meta.dateRange}</div>
+                      <div className="font-display font-bold text-[#0B2D48] mt-0.5">
+                        {editorial.headTitle}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Editorial Divider */}
+              <div className="flex items-center gap-3">
+                <div className="flex-1 border-t border-slate-200" />
+                <span className="text-[9.5px] font-display font-bold tracking-[0.2em] uppercase text-[#008080]">
+                  Redaksi & Kontributor
+                </span>
+                <div className="flex-1 border-t border-slate-200" />
+              </div>
+
+              {/* Bottom Section: Susunan Redaksi & Kontributor */}
+              <div className="grid grid-cols-12 gap-7 items-start">
+                {/* Susunan Redaksi — clean hairline table */}
+                <div className="col-span-7 space-y-2">
+                  <h3 className="font-display font-bold text-sm text-[#0B2D48]">
+                    Susunan Redaksi
+                  </h3>
+                  <div className="border-t-2 border-[#0B2D48]">
+                    <table className="w-full text-[10.5px] leading-snug border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-300 text-[#0B2D48]">
+                          <th className="py-1.5 pr-3 text-left font-bold w-[40%]">
+                            Posisi
+                          </th>
+                          <th className="py-1.5 text-left font-bold">
+                            Diisi oleh
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {editorial.editorialBoard.length === 0 ? (
+                          <tr>
+                            <td colSpan={2} className="py-3 text-slate-400 italic">
+                              Belum ada susunan redaksi.
+                            </td>
+                          </tr>
+                        ) : (
+                          editorial.editorialBoard.map((row, idx) => (
+                            <tr key={idx}>
+                              <td className="py-1.5 pr-3 font-semibold text-[#0B2D48] align-top">
+                                {row.position || "-"}
+                              </td>
+                              <td className="py-1.5 text-slate-700 align-top">
+                                {row.name || "-"}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Kontributor */}
+                <div className="col-span-5 space-y-2">
+                  <h3 className="font-display font-bold text-sm text-[#0B2D48]">
+                    Kontributor
+                  </h3>
+                  <div className="border-t-2 border-[#006652] bg-slate-50/75 rounded-b-lg px-3.5 py-1.5">
+                    {editorial.contributors.length === 0 ? (
+                      <div className="py-3 text-[10px] text-slate-400 italic">
+                        Belum ada daftar kontributor.
+                      </div>
+                    ) : (
+                      <ul className="divide-y divide-slate-200/80">
+                        {editorial.contributors.map((item, idx) => (
+                          <li key={idx} className="py-2 space-y-0.5">
+                            <div className="text-[10.5px] font-semibold text-[#0B2D48] leading-snug">
+                              {item.name || "-"}
+                            </div>
+                            {item.role && (
+                              <div className="text-[9.5px] text-slate-600 leading-snug">
+                                {item.role}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Institutional Strip */}
+            <div className="bg-[#0B2D48] text-white px-9 py-2.5 flex items-center justify-between text-[9.5px]">
+              <span className="font-semibold text-teal-200">
+                Balai Kekarantinaan Kesehatan Kelas I Balikpapan · Kementerian Kesehatan RI
+              </span>
+              <span className="text-slate-200">
+                bkkbalikpapan.id · @bkkbalikpapan
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* HALAMAN 1: KEDATANGAN KAPAL DALAM STATUS KARANTINA */}
       <div data-theme={theme} className="a4-page">

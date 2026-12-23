@@ -210,8 +210,33 @@ export interface TravelHealthNotice {
   source: string;
 }
 
+export interface EditorialMemberRow {
+  position: string;
+  name: string;
+}
+
+export interface ContributorRow {
+  name: string;
+  role: string;
+}
+
+export interface BulletinEditorial {
+  enabled?: boolean;
+  title: string;
+  headName: string;
+  headTitle: string;
+  headNip?: string;
+  headPhotoDataUrl?: string;
+  headPhotoFit?: "cover" | "contain";
+  greetingMessage: string;
+  closingQuote?: string;
+  editorialBoard: EditorialMemberRow[];
+  contributors: ContributorRow[];
+}
+
 export interface BulletinData {
   meta: BulletinMeta;
+  editorial?: BulletinEditorial;
   pagePhotos?: Record<string, FieldPhoto[]>;
   pagePhotoLayouts?: Record<string, PagePhotoLayout>;
   rubricA: {

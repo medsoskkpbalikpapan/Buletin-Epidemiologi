@@ -147,6 +147,12 @@ function prepareCloudBulletinPayload(data: BulletinData): {
       ...cleaned.meta,
       coverPhotoDataUrl: undefined,
     },
+    editorial: cleaned.editorial
+      ? {
+          ...cleaned.editorial,
+          headPhotoDataUrl: undefined,
+        }
+      : undefined,
     pagePhotos: {},
     rubricB: {
       ...cleaned.rubricB,

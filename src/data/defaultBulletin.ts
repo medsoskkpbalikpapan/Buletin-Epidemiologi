@@ -1,5 +1,6 @@
 import {
   BulletinData,
+  BulletinEditorial,
   EnvActivityKey,
   IspaWeekRow,
   MigrasiMalariaSection,
@@ -246,6 +247,87 @@ export function normalizeSkdrWilker(
   };
 }
 
+export const DEFAULT_EDITORIAL: BulletinEditorial = {
+  enabled: true,
+  title: "Selayang Pandang",
+  headName: "Nama Kepala Balai",
+  headTitle: "Kepala Balai Kekarantinaan Kesehatan Kelas I Balikpapan",
+  headNip: "",
+  headPhotoFit: "cover",
+  greetingMessage:
+    "Puji syukur ke hadirat Tuhan Yang Maha Esa, Buletin Epidemiologi Mingguan SI-BEKANTAN (Sistem Informasi Buletin Epidemiologi Kekarantinaan Kesehatan) hadir sebagai sarana penyampaian informasi surveilans faktor risiko kesehatan di pintu masuk maupun wilayah kerja Balai Kekarantinaan Kesehatan Kelas I Balikpapan.\n\nBuletin ini menyajikan gambaran komprehensif pengawasan alat angkut, pelaku perjalanan, barang, kesehatan lingkungan, kewaspadaan penyakit infeksi emerging, hingga surveilans penyakit potensial KLB. Semoga sajian data dan rekomendasi ini dapat memperkuat kesiapsiagaan serta sinergi lintas sektor dalam menjaga ketahanan kesehatan masyarakat.",
+  closingQuote:
+    "KUBANGUN, KUJAGA, KUBELA — Bersama kita cegah penyebaran penyakit dan wujudkan layanan kekarantinaan kesehatan yang berintegritas.",
+  editorialBoard: [
+    { position: "Penanggung Jawab", name: "Kepala BKK" },
+    { position: "Pemimpin Redaksi", name: "Ketua Tim Kerja Surveilans" },
+    { position: "Penyunting Ahli", name: "Epidemiolog Ahli Madya" },
+    { position: "Redaktur Pelaksana", name: "Epidemiolog Ahli Muda" },
+    { position: "Sekretaris Redaksi", name: "Administrator Kesehatan" },
+    { position: "Pengelola Data", name: "Epidemiolog Ahli Pertama / Terampil" },
+    { position: "Desain & Publikasi", name: "Staf yang Menguasai Desain" },
+  ],
+  contributors: [
+    {
+      name: "Tim Kerja Pengawasan Faktor Risiko Alat Angkut & Barang",
+      role: "BKK Kelas I Balikpapan",
+    },
+    {
+      name: "Tim Kerja Pengawasan Faktor Risiko Orang & Lingkungan",
+      role: "BKK Kelas I Balikpapan",
+    },
+    {
+      name: "Petugas Wilayah Kerja Pelabuhan & Bandara",
+      role: "Semayang, SAMS Sepinggan, Samboja, Tana Paser",
+    },
+  ],
+};
+
+export function normalizeEditorial(
+  raw?: Partial<BulletinEditorial>
+): BulletinEditorial {
+  if (!raw) {
+    return {
+      ...DEFAULT_EDITORIAL,
+      editorialBoard: DEFAULT_EDITORIAL.editorialBoard.map((r) => ({ ...r })),
+      contributors: DEFAULT_EDITORIAL.contributors.map((r) => ({ ...r })),
+    };
+  }
+  return {
+    enabled: raw.enabled !== false,
+    title: typeof raw.title === "string" ? raw.title : DEFAULT_EDITORIAL.title,
+    headName:
+      typeof raw.headName === "string" ? raw.headName : DEFAULT_EDITORIAL.headName,
+    headTitle:
+      typeof raw.headTitle === "string"
+        ? raw.headTitle
+        : DEFAULT_EDITORIAL.headTitle,
+    headNip: typeof raw.headNip === "string" ? raw.headNip : "",
+    headPhotoDataUrl: raw.headPhotoDataUrl,
+    headPhotoFit: raw.headPhotoFit === "contain" ? "contain" : "cover",
+    greetingMessage:
+      typeof raw.greetingMessage === "string"
+        ? raw.greetingMessage
+        : DEFAULT_EDITORIAL.greetingMessage,
+    closingQuote:
+      typeof raw.closingQuote === "string"
+        ? raw.closingQuote
+        : DEFAULT_EDITORIAL.closingQuote,
+    editorialBoard: Array.isArray(raw.editorialBoard)
+      ? raw.editorialBoard.map((r) => ({
+          position: String(r?.position ?? ""),
+          name: String(r?.name ?? ""),
+        }))
+      : DEFAULT_EDITORIAL.editorialBoard.map((r) => ({ ...r })),
+    contributors: Array.isArray(raw.contributors)
+      ? raw.contributors.map((r) => ({
+          name: String(r?.name ?? ""),
+          role: String(r?.role ?? ""),
+        }))
+      : DEFAULT_EDITORIAL.contributors.map((r) => ({ ...r })),
+  };
+}
+
 function buildDefaultIspaSeries(
   baseCases: number,
   peakWeek41: number,
@@ -280,6 +362,11 @@ export const DEFAULT_BULLETIN_DATA: BulletinData = {
     dateRange: "25 – 31 Oktober 2026",
     year: "2026",
     dayLabels: ["25", "26", "27", "28", "29", "30", "31"],
+  },
+  editorial: {
+    ...DEFAULT_EDITORIAL,
+    editorialBoard: DEFAULT_EDITORIAL.editorialBoard.map((r) => ({ ...r })),
+    contributors: DEFAULT_EDITORIAL.contributors.map((r) => ({ ...r })),
   },
   rubricA: {
     shipArrival: {

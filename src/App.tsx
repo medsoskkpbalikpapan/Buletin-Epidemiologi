@@ -15,6 +15,7 @@ import {
   Archive,
   Save,
   ArrowLeft,
+  BookOpen,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
@@ -32,6 +33,7 @@ import {
   syncLocalArchivesToCloud,
 } from "./utils/bulletinArchive";
 import { CoverEditor } from "./components/editors/CoverEditor";
+import { EditorialEditor } from "./components/editors/EditorialEditor";
 import { RubricAEditor } from "./components/editors/RubricAEditor";
 import { RubricBEditor } from "./components/editors/RubricBEditor";
 import { RubricCDEditor } from "./components/editors/RubricCDEditor";
@@ -49,6 +51,7 @@ const STORAGE_KEY = "epibulletin_bkk_balikpapan_v1";
 
 type EditorSection =
   | "cover"
+  | "editorial"
   | "rubricA"
   | "rubricB"
   | "rubricCD"
@@ -62,6 +65,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "cover", label: "Cover & Umum", sublabel: "Edisi, Tanggal, Sampul", icon: FileText },
+  { id: "editorial", label: "Selayang Pandang & Redaksi", sublabel: "Kepala Balai, Redaksi, Kontributor", icon: BookOpen },
   { id: "rubricA", label: "A. Alat Angkut", sublabel: "Kapal & Pesawat", icon: Ship },
   { id: "rubricB", label: "B. Pelaku Perjalanan", sublabel: "Orang & SSHP PPLN", icon: Users },
   { id: "rubricCD", label: "C & D. Barang & Lingkungan", sublabel: "Jenazah, Spesimen, Vektor", icon: Bug },
@@ -618,6 +622,9 @@ export default function App() {
                   onChange={(meta) => setData({ ...data, meta })}
                   onSyncDaysToCharts={handleSyncDaysToCharts}
                 />
+              )}
+              {activeSection === "editorial" && (
+                <EditorialEditor data={data} onChange={setData} />
               )}
               {activeSection === "rubricA" && (
                 <RubricAEditor data={data} onChange={setData} />
