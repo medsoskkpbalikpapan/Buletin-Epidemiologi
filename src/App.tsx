@@ -15,7 +15,10 @@ import {
   Archive,
   Save,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
@@ -104,6 +107,8 @@ export default function App() {
   );
   const [archivesLoading, setArchivesLoading] = useState(false);
   const [archiveSaving, setArchiveSaving] = useState(false);
+  const [localSaveError, setLocalSaveError] = useState(false);
+  const [lastManualSaveText, setLastManualSaveText] = useState<string | null>(null);
   const [previewArchiveRecord, setPreviewArchiveRecord] =
     useState<ArchivedBulletinRecord | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -154,8 +159,9 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setLocalSaveError(false);
     } catch {
-      // ignore storage quota exceeded when large photos are uploaded
+      setLocalSaveError(true);
     }
   }, [data]);
 
@@ -202,6 +208,57 @@ export default function App() {
       }
     } catch {
       showToast("Gagal menyimpan edisi buletin ke Arsip Cloud. Silakan coba lagi.");
+    } finally {
+      setArchiveSaving(false);
+    }
+  };
+
+  const handleSaveInputData = async (nextSection?: EditorSection) => {
+    const currentNav = NAV_ITEMS.find((n) => n.id === activeSection);
+    const sectionName = currentNav?.label ?? "Menu ini";
+
+    // Always try saving local draft explicitly
+    let localOk = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setLocalSaveError(false);
+    } catch {
+      localOk = false;
+      setLocalSaveError(true);
+    }
+
+    setArchiveSaving(true);
+    try {
+      if (user) {
+        const res = await saveCloudBulletin(user.uid, data, { asNewCopy: false });
+        await refreshArchives();
+        setLastManualSaveText(`Tersimpan (${sectionName})`);
+        if (res.photosTrimmed) {
+          showToast(
+            `Data ${sectionName} tersimpan ke Arsip Cloud (foto besar dilepas agar sesuai batas dokumen).`
+          );
+        } else {
+          showToast(
+            `Data ${sectionName} berhasil disimpan ke draf & Arsip Cloud.`
+          );
+        }
+      } else {
+        const nextLocal = saveLocalArchive(data, { asNewCopy: false });
+        setArchives(nextLocal);
+        setLocalUnsyncedCount(nextLocal.length);
+        setLastManualSaveText(`Tersimpan (${sectionName})`);
+        showToast(
+          localOk
+            ? `Data ${sectionName} berhasil disimpan ke draf & Arsip Lokal.`
+            : `Data ${sectionName} tersimpan di memori sesi (ukuran foto melebihi batas penyimpanan browser).`
+        );
+      }
+      if (nextSection) {
+        setActiveSection(nextSection);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch {
+      showToast(`Gagal menyimpan data ${sectionName} ke Arsip. Silakan coba lagi.`);
     } finally {
       setArchiveSaving(false);
     }
@@ -642,6 +699,78 @@ export default function App() {
                 <RubricFEditor data={data} onChange={setData} />
               )}
             </motion.div>
+
+            {/* Consistent Save Action Bar across every input menu */}
+            {(() => {
+              const currentIdx = NAV_ITEMS.findIndex((n) => n.id === activeSection);
+              const currentItem = NAV_ITEMS[currentIdx];
+              const nextItem =
+                currentIdx >= 0 && currentIdx < NAV_ITEMS.length - 1
+                  ? NAV_ITEMS[currentIdx + 1]
+                  : null;
+              return (
+                <div className="mt-6 bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0B2D48]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#008080] shrink-0" />
+                      <span>
+                        Draf tersimpan otomatis di perangkat ini
+                        {lastManualSaveText ? ` · ${lastManualSaveText}` : ""}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {localSaveError
+                        ? "Peringatan: ukuran foto terlalu besar untuk penyimpanan otomatis browser. Kurangi foto atau gunakan ekspor JSON."
+                        : user
+                        ? `Klik Simpan Input Data untuk menyimpan ${currentItem?.label ?? "perubahan"} ke Arsip Cloud (Minggu ${data.meta.weekNumber}).`
+                        : `Klik Simpan Input Data untuk menyimpan ${currentItem?.label ?? "perubahan"} ke Arsip Lokal (Minggu ${data.meta.weekNumber}). Masuk Google untuk simpan ke Cloud.`}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={archiveSaving}
+                      onClick={() => void handleSaveInputData()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#008080] text-white text-xs font-semibold hover:bg-[#006666] disabled:opacity-60 transition-colors cursor-pointer"
+                    >
+                      {archiveSaving ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Save className="w-3.5 h-3.5" />
+                      )}
+                      <span>{archiveSaving ? "Menyimpan..." : "Simpan Input Data"}</span>
+                    </button>
+
+                    {nextItem ? (
+                      <button
+                        type="button"
+                        disabled={archiveSaving}
+                        onClick={() => void handleSaveInputData(nextItem.id)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#0B2D48] text-[#0B2D48] bg-white text-xs font-semibold hover:bg-slate-50 disabled:opacity-60 transition-colors cursor-pointer"
+                      >
+                        <span>Simpan & Lanjut</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={archiveSaving}
+                        onClick={async () => {
+                          await handleSaveInputData();
+                          setMode("preview");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#0B2D48] text-[#0B2D48] bg-white text-xs font-semibold hover:bg-slate-50 disabled:opacity-60 transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Simpan & Pratinjau</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </main>
         </div>
       ) : mode === "archive" ? (
