@@ -160,6 +160,92 @@ export function normalizeMigrasiMalaria(
   };
 }
 
+export const SKDR_REGION_ORDER = [
+  "balikpapan",
+  "kukar",
+  "ppu",
+  "paser",
+] as const;
+
+export type SkdrRegionKey = (typeof SKDR_REGION_ORDER)[number];
+
+export const DEFAULT_SKDR_PPU = {
+  regionTitle: "Kab. Penajam Paser Utara",
+  subtitle:
+    "Puskesmas Sepaku 1, Puskesmas Sepaku III, Puskesmas Sotek, RSUD Putri Botung",
+  units: [
+    "Pkm. Sepaku 1",
+    "Pkm. Sepaku III",
+    "Pkm. Sotek",
+    "RSUD Putri Botung",
+  ],
+  rows: [
+    { disease: "Diare Akut", counts: [0, 0, 0, 0] },
+    { disease: "Susp. Dengue", counts: [0, 0, 0, 0] },
+    { disease: "Pneumonia", counts: [0, 0, 0, 0] },
+    { disease: "ISPA", counts: [0, 0, 0, 0] },
+    { disease: "GHPR", counts: [0, 0, 0, 0] },
+  ],
+  narration:
+    "Laporan IBS pada unit pelapor di Kabupaten Penajam Paser Utara (Puskesmas Sepaku 1, Puskesmas Sepaku III, Puskesmas Sotek, dan RSUD Putri Botung) dipantau setiap minggu untuk kewaspadaan dini penyakit potensial KLB.",
+};
+
+function normalizePaserMatrix(
+  raw: BulletinData["rubricE"]["skdrWilker"]["paser"]
+) {
+  const hasLolo = raw.units.some((u) => u.toLowerCase().includes("lolo"));
+  if (hasLolo) {
+    return raw;
+  }
+  const hasExactLegacyTwo =
+    raw.units.length === 2 &&
+    raw.units[0].toLowerCase().includes("padang pangrapat") &&
+    raw.units[1].toLowerCase().includes("panglima sebaya");
+
+  const nextUnits = hasExactLegacyTwo
+    ? [raw.units[0], "Pkm. Lolo", raw.units[1]]
+    : [...raw.units, "Pkm. Lolo"];
+
+  const nextRows = raw.rows.map((r) => {
+    const c = Array.isArray(r.counts) ? [...r.counts] : [];
+    const nextCounts = hasExactLegacyTwo
+      ? [c[0] ?? 0, 0, c[1] ?? 0]
+      : [...nextUnits.map((_, i) => c[i] ?? 0)];
+    return { ...r, counts: nextCounts };
+  });
+
+  const nextSubtitle = raw.subtitle.toLowerCase().includes("lolo")
+    ? raw.subtitle
+    : "Puskesmas Padang Pangrapat, Puskesmas Lolo, RS Panglima Sebaya";
+
+  return {
+    ...raw,
+    subtitle: nextSubtitle,
+    units: nextUnits,
+    rows: nextRows,
+  };
+}
+
+export function normalizeSkdrWilker(
+  skdr: BulletinData["rubricE"]["skdrWilker"]
+) {
+  return {
+    balikpapan: skdr.balikpapan,
+    kukar: skdr.kukar,
+    ppu: skdr.ppu && Array.isArray(skdr.ppu.units) && Array.isArray(skdr.ppu.rows)
+      ? skdr.ppu
+      : {
+          ...DEFAULT_SKDR_PPU,
+          units: [...DEFAULT_SKDR_PPU.units],
+          rows: DEFAULT_SKDR_PPU.rows.map((r) => ({
+            disease: r.disease,
+            counts: [...r.counts],
+          })),
+        },
+    paser: normalizePaserMatrix(skdr.paser),
+  };
+}
+
 function buildDefaultIspaSeries(
   baseCases: number,
   peakWeek41: number,
@@ -570,19 +656,27 @@ export const DEFAULT_BULLETIN_DATA: BulletinData = {
         narration:
           "Laporan IBS pada unit pelapor di Kutai Kartanegara yang berada di wilayah kerja BKK Kelas I Balikpapan menunjukkan tren yang hampir sama pada kasus ISPA yang menjadi kasus tertinggi yang dilaporkan di Unit pelapor tersebut. Kasus lain yang dilaporkan antara lain diare akut, pneumonia, susp. demam tifoid, dan susp. dengue.",
       },
+      ppu: {
+        ...DEFAULT_SKDR_PPU,
+        units: [...DEFAULT_SKDR_PPU.units],
+        rows: DEFAULT_SKDR_PPU.rows.map((r) => ({
+          disease: r.disease,
+          counts: [...r.counts],
+        })),
+      },
       paser: {
         regionTitle: "Kabupaten Paser",
-        subtitle: "Puskesmas Padang Pangrapat, RS Panglima Sebaya",
-        units: ["Pkm. Padang Pangrapat", "RS Panglima Sebaya"],
+        subtitle: "Puskesmas Padang Pangrapat, Puskesmas Lolo, RS Panglima Sebaya",
+        units: ["Pkm. Padang Pangrapat", "Pkm. Lolo", "RS Panglima Sebaya"],
         rows: [
-          { disease: "Diare Akut", counts: [21, 14] },
-          { disease: "Pneumonia", counts: [0, 31] },
-          { disease: "GHPR", counts: [1, 0] },
-          { disease: "ISPA", counts: [119, 26] },
-          { disease: "Susp. Dengue", counts: [0, 0] },
+          { disease: "Diare Akut", counts: [21, 0, 14] },
+          { disease: "Pneumonia", counts: [0, 0, 31] },
+          { disease: "GHPR", counts: [1, 0, 0] },
+          { disease: "ISPA", counts: [119, 0, 26] },
+          { disease: "Susp. Dengue", counts: [0, 0, 0] },
         ],
         narration:
-          "Laporan IBS pada unit pelapor di Kabupaten Paser yang berada di wilayah kerja BKK Kelas I Balikpapan menunjukkan tren kasus ISPA yang menjadi kasus tertinggi dilaporkan di Unit pelapor tersebut. Kasus lain yang dilaporkan antara lain diare akut, pneumonia, dan susp. dengue.",
+          "Laporan IBS pada unit pelapor di Kabupaten Paser (Puskesmas Padang Pangrapat, Puskesmas Lolo, dan RS Panglima Sebaya) yang berada di wilayah kerja BKK Kelas I Balikpapan menunjukkan tren kasus ISPA yang menjadi kasus tertinggi. Kasus lain yang dilaporkan antara lain diare akut, pneumonia, dan susp. dengue.",
       },
     },
     mbg: {

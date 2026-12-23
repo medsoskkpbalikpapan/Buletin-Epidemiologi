@@ -400,45 +400,60 @@ export function SkdrClusteredBarChart({
   height?: number;
 }) {
   const chartData = matrix.rows.map((row) => {
-    const obj: Record<string, string | number> = { disease: row.disease };
+    const obj: Record<string, string | number> = {
+      disease: row.disease || "-",
+    };
     matrix.units.forEach((u, idx) => {
-      obj[u] = row.counts[idx] ?? 0;
+      obj[`u_${idx}`] = row.counts[idx] ?? 0;
     });
     return obj;
   });
 
   return (
     <div className="w-full">
-      <div className="text-[10.5px] font-bold text-[#0B2D48] text-center mb-1 leading-snug">
+      <div className="text-[10px] font-bold text-[#0B2D48] text-center mb-1 leading-snug">
         Distribusi Penyakit Potensial KLB di Unit Pelapor {matrix.regionTitle} M {weekNumber} ({dateRange})
       </div>
-      <div style={{ width: "100%", height }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 16, right: 8, left: -16, bottom: 2 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-            <XAxis dataKey="disease" tick={{ fontSize: 8.5, fill: "#334155" }} interval={0} />
-            <YAxis tick={{ fontSize: 9, fill: "#64748B" }} allowDecimals={false} />
-            <Tooltip contentStyle={{ fontSize: 10.5, borderRadius: 6 }} />
-            <Legend wrapperStyle={{ fontSize: 9.5 }} />
-            {matrix.units.map((unit, idx) => (
-              <Bar
-                key={unit}
-                dataKey={unit}
-                name={unit}
-                fill={UNIT_COLORS[idx % UNIT_COLORS.length]}
-                radius={[2, 2, 0, 0]}
-                isAnimationActive={false}
-              >
-                <LabelList
-                  dataKey={unit}
-                  position="top"
-                  style={{ fontSize: 8.5, fontWeight: 700, fill: UNIT_COLORS[idx % UNIT_COLORS.length] }}
-                />
-              </Bar>
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      {chartData.length === 0 ? (
+        <div
+          style={{ height }}
+          className="flex items-center justify-center text-[11px] text-slate-400 border border-dashed border-slate-200 rounded"
+        >
+          Belum ada data penyakit untuk ditampilkan.
+        </div>
+      ) : (
+        <div style={{ width: "100%", height }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 14, right: 8, left: -18, bottom: 2 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+              <XAxis
+                dataKey="disease"
+                tick={{ fontSize: 8, fill: "#334155" }}
+                interval={0}
+              />
+              <YAxis tick={{ fontSize: 8.5, fill: "#64748B" }} allowDecimals={false} />
+              <Tooltip contentStyle={{ fontSize: 10.5, borderRadius: 6 }} />
+              <Legend wrapperStyle={{ fontSize: 8.5, lineHeight: "1.15" }} />
+              {matrix.units.map((unit, idx) => (
+                <Bar
+                  key={`${idx}-${unit}`}
+                  dataKey={`u_${idx}`}
+                  name={unit}
+                  fill={UNIT_COLORS[idx % UNIT_COLORS.length]}
+                  radius={[2, 2, 0, 0]}
+                  isAnimationActive={false}
+                >
+                  <LabelList
+                    dataKey={`u_${idx}`}
+                    position="top"
+                    style={{ fontSize: 7.5, fontWeight: 700, fill: UNIT_COLORS[idx % UNIT_COLORS.length] }}
+                  />
+                </Bar>
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 }

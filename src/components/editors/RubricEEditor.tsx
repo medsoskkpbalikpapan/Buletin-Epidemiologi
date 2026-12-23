@@ -1,7 +1,12 @@
 import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BulletinData, MigrasiMalariaRow, SkdrUnitMatrix } from "../../types/bulletin";
-import { normalizeMigrasiMalaria } from "../../data/defaultBulletin";
+import {
+  normalizeMigrasiMalaria,
+  normalizeSkdrWilker,
+  SKDR_REGION_ORDER,
+  SkdrRegionKey,
+} from "../../data/defaultBulletin";
 import { parseIndonesianNumber } from "../../utils/csvPaste";
 import { SkdrClusteredBarChart } from "../BulletinCharts";
 import { NarrationBox, ExcelPasteModalButton } from "../EditorHelpers";
@@ -40,12 +45,11 @@ export function RubricEEditor({
     0
   );
 
-  const updateSkdrRegion = (
-    key: "balikpapan" | "kukar" | "paser",
-    nextMatrix: SkdrUnitMatrix
-  ) => {
+  const skdrWilker = normalizeSkdrWilker(rubricE.skdrWilker);
+
+  const updateSkdrRegion = (key: SkdrRegionKey, nextMatrix: SkdrUnitMatrix) => {
     updateE({
-      skdrWilker: { ...rubricE.skdrWilker, [key]: nextMatrix },
+      skdrWilker: { ...skdrWilker, [key]: nextMatrix },
     });
   };
 
@@ -56,7 +60,7 @@ export function RubricEEditor({
           E. Situasi Penyakit & Kewaspadaan Dini (SKDR)
         </h2>
         <p className="text-sm text-slate-600 mt-1">
-          Kelola situasi emerging global dan nasional, kegiatan surveilans aktif migrasi malaria, EBS Kaltim, matriks SKDR 3 wilayah kerja, dan pengawasan MBG.
+          Kelola situasi emerging global dan nasional, kegiatan surveilans aktif migrasi malaria, EBS Kaltim, matriks SKDR 4 wilayah kerja, dan pengawasan MBG.
         </p>
       </div>
 
@@ -659,94 +663,223 @@ export function RubricEEditor({
         />
       </section>
 
-      {/* E5: Surveilans Penyakit Potensial KLB di Wilayah Kerja (3 Wilayah) */}
+      {/* E5: Surveilans Penyakit Potensial KLB di Wilayah Kerja (4 Wilayah) */}
       <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-6">
-        <h3 className="font-display font-bold text-base text-[#008080] border-b border-slate-100 pb-3">
-          E.5 Surveilans Penyakit Potensial KLB di Wilayah Kerja (SKDR)
-        </h3>
+        <div className="border-b border-slate-100 pb-3">
+          <h3 className="font-display font-bold text-base text-[#008080]">
+            E.5 Surveilans Penyakit Potensial KLB di Wilayah Kerja (SKDR)
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Input angka manual, ubah nama penyakit maupun unit pelapor, serta tambah atau hapus baris penyakit sesuai laporan mingguan SKDR di 4 wilayah kerja.
+          </p>
+        </div>
 
-        {(["balikpapan", "kukar", "paser"] as const).map((key) => {
-          const matrix = rubricE.skdrWilker[key];
+        {SKDR_REGION_ORDER.map((key) => {
+          const matrix = skdrWilker[key];
           return (
             <div
               key={key}
               className="border border-slate-200 rounded-xl p-4 space-y-4 bg-slate-50/30"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div className="min-w-[200px]">
                   <div className="font-display font-bold text-sm text-[#0B2D48]">
                     {matrix.regionTitle}
                   </div>
                   <div className="text-xs text-slate-600">{matrix.subtitle}</div>
                 </div>
-                <ExcelPasteModalButton
-                  title={`Tempel Matriks SKDR — ${matrix.regionTitle}`}
-                  hint={`Tempel ${matrix.rows.length} baris x ${matrix.units.length} kolom angka (atau sertakan kolom nama penyakit di depan).`}
-                  onApplyRows={(grid) => {
-                    const nextRows = matrix.rows.map((row, rIdx) => {
-                      const g = grid[rIdx];
-                      if (!g) return row;
-                      const offset = g.length > matrix.units.length ? 1 : 0;
-                      return {
-                        disease: offset ? g[0] || row.disease : row.disease,
-                        counts: matrix.units.map((_, uIdx) =>
-                          parseIndonesianNumber(g[offset + uIdx])
-                        ),
-                      };
-                    });
-                    updateSkdrRegion(key, { ...matrix, rows: nextRows });
-                  }}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <ExcelPasteModalButton
+                    title={`Tempel Matriks SKDR — ${matrix.regionTitle}`}
+                    hint={`Tempel baris dari Excel: [Opsional Nama Penyakit], diikuti ${matrix.units.length} kolom angka (${matrix.units.join(", ")}). Jumlah baris bebas.`}
+                    onApplyRows={(grid) => {
+                      const nextRows = grid
+                        .filter((g) => g.some((cell) => String(cell ?? "").trim() !== ""))
+                        .map((g, rIdx) => {
+                          const existing = matrix.rows[rIdx];
+                          const offset = g.length > matrix.units.length ? 1 : 0;
+                          return {
+                            disease: offset
+                              ? (g[0] ?? "").trim() || existing?.disease || `Penyakit ${rIdx + 1}`
+                              : existing?.disease || `Penyakit ${rIdx + 1}`,
+                            counts: matrix.units.map((_, uIdx) =>
+                              parseIndonesianNumber(g[offset + uIdx])
+                            ),
+                          };
+                        });
+                      if (nextRows.length > 0) {
+                        updateSkdrRegion(key, { ...matrix, rows: nextRows });
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextUnits = [...matrix.units, `Unit ${matrix.units.length + 1}`];
+                      const nextRows = matrix.rows.map((r) => ({
+                        ...r,
+                        counts: [...r.counts, 0],
+                      }));
+                      updateSkdrRegion(key, {
+                        ...matrix,
+                        units: nextUnits,
+                        rows: nextRows,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Tambah Unit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSkdrRegion(key, {
+                        ...matrix,
+                        rows: [
+                          ...matrix.rows,
+                          {
+                            disease: "",
+                            counts: matrix.units.map(() => 0),
+                          },
+                        ],
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#008080] text-[#008080] text-xs font-semibold hover:bg-teal-50 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Tambah Penyakit
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
-                <div className="overflow-x-auto border border-slate-200 rounded-lg bg-white">
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                <div className="xl:col-span-7 overflow-x-auto border border-slate-200 rounded-lg bg-white">
                   <table className="w-full text-xs">
-                    <thead className="bg-slate-50 text-slate-700">
+                    <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                       <tr>
-                        <th className="text-left px-3 py-2 font-semibold">Penyakit</th>
-                        {matrix.units.map((u) => (
-                          <th key={u} className="text-right px-2 py-2 font-semibold">
-                            {u}
+                        <th className="text-left px-2.5 py-2 font-semibold min-w-[140px]">
+                          Penyakit
+                        </th>
+                        {matrix.units.map((u, uIdx) => (
+                          <th key={uIdx} className="px-1.5 py-1.5 font-semibold min-w-[96px]">
+                            <div className="flex items-center gap-1 justify-end">
+                              <input
+                                type="text"
+                                value={u}
+                                title="Ubah nama unit pelapor"
+                                onChange={(e) => {
+                                  const nextUnits = [...matrix.units];
+                                  nextUnits[uIdx] = e.target.value;
+                                  updateSkdrRegion(key, {
+                                    ...matrix,
+                                    units: nextUnits,
+                                    subtitle: nextUnits.filter(Boolean).join(", "),
+                                  });
+                                }}
+                                className="w-full text-right text-[11px] font-semibold text-slate-700 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-slate-300 rounded px-1 py-0.5 outline-none"
+                              />
+                              {matrix.units.length > 1 && (
+                                <button
+                                  type="button"
+                                  title="Hapus unit pelapor"
+                                  onClick={() => {
+                                    const nextUnits = matrix.units.filter((_, i) => i !== uIdx);
+                                    const nextRows = matrix.rows.map((r) => ({
+                                      ...r,
+                                      counts: r.counts.filter((_, i) => i !== uIdx),
+                                    }));
+                                    updateSkdrRegion(key, {
+                                      ...matrix,
+                                      units: nextUnits,
+                                      subtitle: nextUnits.filter(Boolean).join(", "),
+                                      rows: nextRows,
+                                    });
+                                  }}
+                                  className="text-slate-300 hover:text-red-500 shrink-0 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
                           </th>
                         ))}
+                        <th className="w-9 px-1 py-2" aria-label="Hapus penyakit"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {matrix.rows.map((row, rIdx) => (
-                        <tr key={row.disease}>
-                          <td className="px-3 py-1.5 font-medium text-slate-800">
-                            {row.disease}
+                      {matrix.rows.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={matrix.units.length + 2}
+                            className="px-4 py-5 text-center text-slate-500"
+                          >
+                            Belum ada penyakit. Klik{" "}
+                            <span className="font-semibold text-[#008080]">Tambah Penyakit</span>{" "}
+                            untuk menambahkan baris baru.
                           </td>
-                          {matrix.units.map((u, uIdx) => (
-                            <td key={u} className="px-2 py-1 text-right">
+                        </tr>
+                      ) : (
+                        matrix.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-slate-50/60">
+                            <td className="px-2 py-1.5">
                               <input
-                                type="number"
-                                min={0}
-                                value={row.counts[uIdx] ?? 0}
+                                type="text"
+                                value={row.disease}
+                                placeholder="Nama penyakit..."
                                 onChange={(e) => {
                                   const nextRows = [...matrix.rows];
-                                  const nextCounts = [...row.counts];
-                                  nextCounts[uIdx] = Number(e.target.value) || 0;
-                                  nextRows[rIdx] = { ...row, counts: nextCounts };
+                                  nextRows[rIdx] = { ...row, disease: e.target.value };
                                   updateSkdrRegion(key, { ...matrix, rows: nextRows });
                                 }}
-                                className="w-16 text-right rounded border border-slate-300 px-2 py-1 font-mono-num"
+                                className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-medium text-slate-800"
                               />
                             </td>
-                          ))}
-                        </tr>
-                      ))}
+                            {matrix.units.map((u, uIdx) => (
+                              <td key={uIdx} className="px-1.5 py-1.5 text-right">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={row.counts[uIdx] ?? 0}
+                                  onChange={(e) => {
+                                    const nextRows = [...matrix.rows];
+                                    const nextCounts = matrix.units.map(
+                                      (_, ci) => row.counts[ci] ?? 0
+                                    );
+                                    nextCounts[uIdx] = Number(e.target.value) || 0;
+                                    nextRows[rIdx] = { ...row, counts: nextCounts };
+                                    updateSkdrRegion(key, { ...matrix, rows: nextRows });
+                                  }}
+                                  className="w-16 text-right rounded border border-slate-300 bg-white px-2 py-1 font-mono-num"
+                                />
+                              </td>
+                            ))}
+                            <td className="px-1 py-1.5 text-center">
+                              <button
+                                type="button"
+                                title="Hapus baris penyakit"
+                                onClick={() =>
+                                  updateSkdrRegion(key, {
+                                    ...matrix,
+                                    rows: matrix.rows.filter((_, i) => i !== rIdx),
+                                  })
+                                }
+                                className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
 
-                <div className="border border-slate-200 rounded-lg p-3 bg-white">
+                <div className="xl:col-span-5 border border-slate-200 rounded-lg p-3 bg-white">
                   <SkdrClusteredBarChart
                     matrix={matrix}
                     weekNumber={data.meta.weekNumber}
                     dateRange={dateRange}
-                    height={190}
+                    height={195}
                   />
                 </div>
               </div>

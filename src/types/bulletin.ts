@@ -298,6 +298,7 @@ export interface BulletinData {
     skdrWilker: {
       balikpapan: SkdrUnitMatrix;
       kukar: SkdrUnitMatrix;
+      ppu?: SkdrUnitMatrix;
       paser: SkdrUnitMatrix;
     };
     mbg: {

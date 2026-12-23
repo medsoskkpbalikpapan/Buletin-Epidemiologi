@@ -18,7 +18,12 @@ import {
   Ship,
 } from "lucide-react";
 import { BulletinData, PagePhotoLayout } from "../types/bulletin";
-import { normalizeMigrasiMalaria, normalizeRubricD } from "../data/defaultBulletin";
+import {
+  normalizeMigrasiMalaria,
+  normalizeRubricD,
+  normalizeSkdrWilker,
+  SKDR_REGION_ORDER,
+} from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { resolveTheme } from "./BulletinTheme";
 import {
@@ -49,6 +54,7 @@ export function BulletinPreviewPart2({
 }) {
   const { meta, rubricE, rubricF } = data;
   const migrasiMalaria = normalizeMigrasiMalaria(rubricE);
+  const skdrWilker = normalizeSkdrWilker(rubricE.skdrWilker);
   const totalMalariaDiperiksa = migrasiMalaria.rows.reduce(
     (sum, r) => sum + (Number(r.jumlahDiperiksa) || 0),
     0
@@ -403,30 +409,30 @@ export function BulletinPreviewPart2({
           weekNumber={wk}
           rubricLabel="Surveilans Penyakit Potensial KLB di Wilayah Kerja (SKDR)"
         />
-        <div className="relative z-10 px-7 py-3 space-y-2.5 flex-1">
-          <h2 className="theme-heading font-display font-extrabold text-xl text-[#006652]">
+        <div className="relative z-10 px-7 py-2.5 space-y-2 flex-1">
+          <h2 className="theme-heading font-display font-extrabold text-[19px] text-[#006652]">
             Surveilans Penyakit Potensial KLB di Wilayah Kerja
           </h2>
 
-          {(["balikpapan", "kukar", "paser"] as const).map((key) => {
-            const matrix = rubricE.skdrWilker[key];
+          {SKDR_REGION_ORDER.map((key) => {
+            const matrix = skdrWilker[key];
             return (
               <div key={key} className="border border-slate-200 rounded-lg overflow-hidden bg-white/95">
-                <div className="bg-[#0B2D48] text-white px-3.5 py-1 text-[11px] font-bold flex justify-between">
-                  <span>
+                <div className="bg-[#0B2D48] text-white px-3 py-1 text-[10px] font-bold flex justify-between gap-2">
+                  <span className="truncate">
                     {matrix.regionTitle} — {matrix.subtitle}
                   </span>
                 </div>
-                <div className="grid grid-cols-12 gap-3 p-2 items-center">
+                <div className="grid grid-cols-12 gap-2.5 px-2 py-1.5 items-center">
                   <div className="col-span-8">
                     <SkdrClusteredBarChart
                       matrix={matrix}
                       weekNumber={wk}
                       dateRange={meta.dateRange}
-                      height={145}
+                      height={120}
                     />
                   </div>
-                  <div className="col-span-4 text-[10px] text-slate-700 leading-snug bg-slate-50 border border-slate-100 rounded p-2">
+                  <div className="col-span-4 text-[9.5px] text-slate-700 leading-snug bg-slate-50 border border-slate-100 rounded p-2">
                     {matrix.narration}
                   </div>
                 </div>
@@ -434,7 +440,7 @@ export function BulletinPreviewPart2({
             );
           })}
 
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[9.5px] text-slate-500">
             Sumber: https://skdr.surveilans.org
           </div>
 
@@ -445,7 +451,7 @@ export function BulletinPreviewPart2({
             onChangePhotos={updatePhotos("page12")}
             layout={getPagePhotoLayout(data, "page12")}
             onChangeLayout={updatePhotoLayout("page12")}
-            imageHeightClass="h-[115px]"
+            imageHeightClass="h-[100px]"
           />
         </div>
         <BulletinPageFooter theme={theme} pageNumber={p + 3} />
