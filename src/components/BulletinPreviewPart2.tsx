@@ -32,11 +32,10 @@ import { AntiGratifikasiHeroSvg } from "./QuarantineIllustrations";
 import { IspaComboChart, SkdrClusteredBarChart } from "./BulletinCharts";
 import { KaltimPageBackdrop, UlapDoyoRibbon } from "./KaltimOrnaments";
 import {
-  KaltimEbsSatelliteMap,
-  MbgRegionsSatelliteMap,
   TravelNoticeSatelliteMap,
   SatelliteMapMode,
 } from "./SatelliteMaps";
+import { KaltimEbsVectorMap, MbgRegionsVectorMap } from "./KaltimVectorMaps";
 import {
   A4PagePhotoSlot,
   getPagePhotos,
@@ -250,10 +249,7 @@ export function BulletinPreviewPart2({
           <div className="grid grid-cols-12 gap-4 items-stretch">
             <div className="col-span-5 border border-slate-200 rounded-xl p-2.5 bg-white/95 flex flex-col justify-between gap-2">
               <div className="h-[345px]">
-                <KaltimEbsSatelliteMap
-                  regions={rubricE.ebsKaltim.regions}
-                  mapTypeId={mapMode}
-                />
+                <KaltimEbsVectorMap regions={rubricE.ebsKaltim.regions} />
               </div>
               <div className="text-[10px] text-slate-600 border-t border-slate-200 pt-1.5">
                 <span className="font-bold text-[#0B2D48]">Sumber Data:</span> https://skdr.surveilans.org
@@ -452,9 +448,9 @@ export function BulletinPreviewPart2({
               </ul>
             </div>
             <div className="col-span-7 h-[165px]">
-              <MbgRegionsSatelliteMap
+              <MbgRegionsVectorMap
                 wilayahSekolah={rubricE.mbg.wilayahSekolah}
-                mapTypeId={mapMode}
+                kasusKeracunan={rubricE.mbg.kasusKeracunan}
               />
             </div>
           </div>
