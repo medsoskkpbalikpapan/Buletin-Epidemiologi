@@ -18,7 +18,7 @@ import {
   Ship,
 } from "lucide-react";
 import { BulletinData, PagePhotoLayout } from "../types/bulletin";
-import { normalizeRubricD } from "../data/defaultBulletin";
+import { normalizeMigrasiMalaria, normalizeRubricD } from "../data/defaultBulletin";
 import { formatIdNumber } from "../utils/csvPaste";
 import { resolveTheme } from "./BulletinTheme";
 import {
@@ -28,7 +28,7 @@ import {
   WorldEmergingMapSvg,
 } from "./BrandAssets";
 import { AntiGratifikasiHeroSvg } from "./QuarantineIllustrations";
-import { IspaComboChart, SkdrClusteredBarChart } from "./BulletinCharts";
+import { SkdrClusteredBarChart } from "./BulletinCharts";
 import { KaltimPageBackdrop, UlapDoyoRibbon } from "./KaltimOrnaments";
 import { KaltimEbsVectorMap, MbgRegionsVectorMap } from "./KaltimVectorMaps";
 import { TravelNoticeVectorMap } from "./WorldEmergingMap";
@@ -48,6 +48,19 @@ export function BulletinPreviewPart2({
   onChange?: (next: BulletinData) => void;
 }) {
   const { meta, rubricE, rubricF } = data;
+  const migrasiMalaria = normalizeMigrasiMalaria(rubricE);
+  const totalMalariaDiperiksa = migrasiMalaria.rows.reduce(
+    (sum, r) => sum + (Number(r.jumlahDiperiksa) || 0),
+    0
+  );
+  const totalMalariaPositif = migrasiMalaria.rows.reduce(
+    (sum, r) => sum + (Number(r.positif) || 0),
+    0
+  );
+  const totalMalariaNegatif = migrasiMalaria.rows.reduce(
+    (sum, r) => sum + (Number(r.negatif) || 0),
+    0
+  );
   const wk = meta.weekNumber;
   const theme = resolveTheme(meta.theme);
   const p = 7 + normalizeRubricD(data.rubricD).activeActivities.length;
@@ -121,13 +134,13 @@ export function BulletinPreviewPart2({
         <BulletinPageFooter theme={theme} pageNumber={p} />
       </div>
 
-      {/* HALAMAN 10: SITUASI PENYAKIT EMERGING INDONESIA & TREN ISPA KARHUTLA */}
+      {/* HALAMAN 10: SITUASI PENYAKIT EMERGING INDONESIA & SURVEILANS AKTIF MIGRASI MALARIA */}
       <div data-theme={theme} className="a4-page">
         <KaltimPageBackdrop theme={theme} />
         <BulletinPageHeader theme={theme}
           pageNumber={p + 1}
           weekNumber={wk}
-          rubricLabel="Situasi Penyakit Infeksi Emerging & Tren ISPA"
+          rubricLabel="Emerging Indonesia & Surveilans Migrasi Malaria"
         />
         <div className="relative z-10 px-7 py-3.5 space-y-3 flex-1">
           <h2 className="theme-heading font-display font-extrabold text-xl text-[#006652]">
@@ -139,82 +152,178 @@ export function BulletinPreviewPart2({
             <table className="w-full text-[9.5px] leading-tight">
               <thead className="bg-[#006652] text-white">
                 <tr>
-                  <th className="px-2 py-1.5 text-left">No</th>
-                  <th className="px-2 py-1.5 text-left">Penyakit</th>
-                  <th className="px-2 py-1.5 text-center">+Suspek & Wilayah</th>
-                  <th className="px-2 py-1.5 text-center">+Konfirmasi & Wilayah</th>
+                  <th className="px-2 py-1.5 text-center w-8">No</th>
+                  <th className="px-2.5 py-1.5 text-left w-[28%]">Penyakit</th>
+                  <th className="px-2.5 py-1.5 text-center">+Suspek & Wilayah</th>
+                  <th className="px-2.5 py-1.5 text-center">+Konfirmasi & Wilayah</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {rubricE.indonesiaEmerging.map((row, idx) => (
-                  <tr key={row.disease} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/60"}>
-                    <td className="px-2 py-1 font-mono-num text-center">{idx + 1}</td>
-                    <td className="px-2 py-1 font-bold text-[#008080]">{row.disease}</td>
-                    <td className="px-2 py-1 text-center">
-                      <span className="font-mono-num font-bold text-[#0B2D48]">{row.suspek}</span>
-                      {row.wilayahSuspek && row.wilayahSuspek !== "-" && (
-                        <span className="block text-[8.5px] text-slate-600 line-clamp-2">
-                          ({row.wilayahSuspek})
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-2 py-1 text-center">
-                      <span className="font-mono-num font-bold text-[#0B2D48]">{row.konfirmasi}</span>
-                      {row.wilayahKonfirmasi && row.wilayahKonfirmasi !== "-" && (
-                        <span className="block text-[8.5px] text-slate-600 line-clamp-2">
-                          ({row.wilayahKonfirmasi})
-                        </span>
-                      )}
+                {rubricE.indonesiaEmerging.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-3 text-center text-slate-500">
+                      Tidak ada laporan penyakit emerging pada minggu ini.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  rubricE.indonesiaEmerging.map((row, idx) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/60"}>
+                      <td className="px-2 py-1 font-mono-num text-center text-slate-500">{idx + 1}</td>
+                      <td className="px-2.5 py-1 font-bold text-[#008080]">{row.disease || "-"}</td>
+                      <td className="px-2.5 py-1 text-center">
+                        <span className="font-mono-num font-bold text-[#0B2D48]">{row.suspek}</span>
+                        {row.wilayahSuspek && row.wilayahSuspek !== "-" && (
+                          <span className="block text-[8.5px] text-slate-600 line-clamp-2">
+                            ({row.wilayahSuspek})
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-2.5 py-1 text-center">
+                        <span className="font-mono-num font-bold text-[#0B2D48]">{row.konfirmasi}</span>
+                        {row.wilayahKonfirmasi && row.wilayahKonfirmasi !== "-" && (
+                          <span className="block text-[8.5px] text-slate-600 line-clamp-2">
+                            ({row.wilayahKonfirmasi})
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
-          <h3 className="theme-heading font-display font-extrabold text-base text-[#0B2D48] pt-1">
-            Situasi Penyakit ISPA di Kalimantan Timur (Daerah Terdampak Karhutla)
-          </h3>
+          {rubricE.narrationIndonesia && (
+            <p className="text-[9.5px] text-slate-700 bg-slate-50/90 border border-slate-200 rounded-md px-3 py-1.5 leading-snug">
+              {rubricE.narrationIndonesia}
+            </p>
+          )}
 
-          <div className="space-y-2">
-            <div className="border border-slate-200 rounded-lg p-2 bg-white/95">
-              <IspaComboChart
-                data={rubricE.ispa.kaltimWeekly}
-                regionLabel="Kalimantan Timur"
-                height={105}
-              />
-              <div className="flex justify-between text-[10px] font-semibold text-[#0B2D48] mt-1 pt-1 border-t border-slate-100">
-                <span>Total {meta.year}: {formatIdNumber(rubricE.ispa.kaltimTotal2026)}</span>
-                <span>M-{wk}: {formatIdNumber(rubricE.ispa.kaltimLastWeekCases)} kasus</span>
+          {/* Surveilans Aktif Migrasi Malaria */}
+          <div className="pt-1 space-y-2">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <h3 className="theme-heading font-display font-extrabold text-base text-[#0B2D48]">
+                Kegiatan Surveilans Aktif Migrasi Malaria
+              </h3>
+              <div className="flex items-center gap-1.5 text-[9.5px] font-semibold">
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[#0B2D48]">
+                  {migrasiMalaria.rows.length} Kegiatan
+                </span>
+                <span className="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-[#006652]">
+                  Diperiksa: <span className="font-mono-num font-bold">{formatIdNumber(totalMalariaDiperiksa)}</span>
+                </span>
+                <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700">
+                  Pos: <span className="font-mono-num font-bold">{formatIdNumber(totalMalariaPositif)}</span>
+                </span>
+                <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
+                  Neg: <span className="font-mono-num font-bold">{formatIdNumber(totalMalariaNegatif)}</span>
+                </span>
               </div>
             </div>
 
-            <div className="border border-slate-200 rounded-lg p-2 bg-white/95">
-              <IspaComboChart
-                data={rubricE.ispa.balikpapanWeekly}
-                regionLabel="Kota Balikpapan"
-                height={105}
-              />
-              <div className="flex justify-between text-[10px] font-semibold text-[#0B2D48] mt-1 pt-1 border-t border-slate-100">
-                <span>Total {meta.year}: {formatIdNumber(rubricE.ispa.balikpapanTotal2026)}</span>
-                <span>M-{wk}: {formatIdNumber(rubricE.ispa.balikpapanLastWeekCases)} kasus</span>
-              </div>
+            <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+              <table className="w-full text-[9.5px] leading-tight border-collapse">
+                <thead className="bg-[#0B2D48] text-white">
+                  <tr>
+                    <th rowSpan={2} className="px-2 py-1.5 text-center w-8 border-r border-white/15">
+                      No
+                    </th>
+                    <th rowSpan={2} className="px-2.5 py-1.5 text-left w-[17%] border-r border-white/15">
+                      Tanggal Kegiatan
+                    </th>
+                    <th rowSpan={2} className="px-2.5 py-1.5 text-left w-[25%] border-r border-white/15">
+                      Lokasi Kegiatan
+                    </th>
+                    <th rowSpan={2} className="px-2.5 py-1.5 text-left border-r border-white/15">
+                      Sasaran
+                    </th>
+                    <th rowSpan={2} className="px-2 py-1.5 text-center w-[12%] border-r border-white/15">
+                      Jumlah yang Diperiksa
+                    </th>
+                    <th colSpan={2} className="px-2 py-1 text-center border-b border-white/20">
+                      Hasil
+                    </th>
+                  </tr>
+                  <tr className="bg-[#0E3A5C]">
+                    <th className="px-2 py-1 text-center w-[9%] text-rose-200 border-r border-white/15">
+                      Positif
+                    </th>
+                    <th className="px-2 py-1 text-center w-[9%] text-emerald-200">
+                      Negatif
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {migrasiMalaria.rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-4 text-center text-slate-500">
+                        Tidak ada kegiatan surveilans aktif migrasi malaria pada minggu ini.
+                      </td>
+                    </tr>
+                  ) : (
+                    migrasiMalaria.rows.map((row, idx) => (
+                      <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/60"}>
+                        <td className="px-2 py-1.5 text-center font-mono-num text-slate-600 border-r border-slate-100">
+                          {idx + 1}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#0B2D48] font-semibold border-r border-slate-100">
+                          {row.tanggal || "-"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-slate-800 border-r border-slate-100">
+                          {row.lokasi || "-"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-slate-700 border-r border-slate-100">
+                          {row.sasaran || "-"}
+                        </td>
+                        <td className="px-2 py-1.5 text-center font-mono-num font-bold text-[#0B2D48] border-r border-slate-100">
+                          {formatIdNumber(row.jumlahDiperiksa)}
+                        </td>
+                        <td className="px-2 py-1.5 text-center font-mono-num font-bold text-rose-700 bg-rose-50/35 border-r border-slate-100">
+                          {formatIdNumber(row.positif)}
+                        </td>
+                        <td className="px-2 py-1.5 text-center font-mono-num font-bold text-emerald-700 bg-emerald-50/35">
+                          {formatIdNumber(row.negatif)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                {migrasiMalaria.rows.length > 0 && (
+                  <tfoot>
+                    <tr className="bg-teal-50/90 border-t border-teal-200 font-bold text-[#0B2D48]">
+                      <td colSpan={4} className="px-2.5 py-1.5 text-right uppercase text-[9px] tracking-wide border-r border-teal-200/70">
+                        Total Keseluruhan
+                      </td>
+                      <td className="px-2 py-1.5 text-center font-mono-num border-r border-teal-200/70">
+                        {formatIdNumber(totalMalariaDiperiksa)}
+                      </td>
+                      <td className="px-2 py-1.5 text-center font-mono-num text-rose-700 border-r border-teal-200/70">
+                        {formatIdNumber(totalMalariaPositif)}
+                      </td>
+                      <td className="px-2 py-1.5 text-center font-mono-num text-emerald-700">
+                        {formatIdNumber(totalMalariaNegatif)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
             </div>
-          </div>
 
-          <div className="text-[9.5px] text-slate-600 flex justify-between">
-            <span>Sumber: https://surveilans.id</span>
-            <span className="max-w-[75%] text-right truncate">{rubricE.ispa.narration}</span>
+            {migrasiMalaria.narration && (
+              <p className="text-[10px] text-slate-700 bg-teal-50/85 border border-teal-200 rounded-lg px-3.5 py-2 leading-relaxed">
+                {migrasiMalaria.narration}
+              </p>
+            )}
           </div>
 
           <A4PagePhotoSlot
             pageNumber={p + 1}
-            title="Emerging Indonesia & Tren ISPA"
+            title="Emerging Indonesia & Surveilans Migrasi Malaria"
             photos={getPagePhotos(data, "page10")}
             onChangePhotos={updatePhotos("page10")}
             layout={getPagePhotoLayout(data, "page10")}
             onChangeLayout={updatePhotoLayout("page10")}
-            imageHeightClass="h-[110px]"
+            imageHeightClass="h-[155px]"
           />
         </div>
         <BulletinPageFooter theme={theme} pageNumber={p + 1} />

@@ -107,7 +107,7 @@ Aturan penulisan:
 - Poin 7: Pengawasan lingkungan (survey vektor Malaria & DBD serta tindakan pengendaliannya).
 - Poin 8: Pengawasan Program Makan Bergizi Gratis (MBG).
 - Poin 9: Kewaspadaan faktor risiko penyakit emerging global & nasional di pintu masuk.
-- Poin 10: Kewaspadaan terhadap alert SKDR & penyakit potensial KLB di wilayah kerja (Balikpapan, Kukar, Paser) serta tren ISPA.
+- Poin 10: Kewaspadaan terhadap alert SKDR & penyakit potensial KLB di wilayah kerja (Balikpapan, Kukar, Paser) serta hasil kegiatan surveilans aktif migrasi malaria.
 
 Data Buletin:
 ${JSON.stringify(bulletinSummary, null, 2).slice(0, 10000)}

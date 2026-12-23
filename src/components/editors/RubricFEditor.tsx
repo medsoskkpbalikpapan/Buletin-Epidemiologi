@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Sparkles, Loader2, Plus, Trash2 } from "lucide-react";
 import { BulletinData } from "../../types/bulletin";
+import { normalizeMigrasiMalaria } from "../../data/defaultBulletin";
 import { generateAutoConclusions } from "../../utils/aiClient";
 import { RubricPhotoDocumentationSection } from "../PageDocumentationPhotos";
 
@@ -57,15 +58,22 @@ export function RubricFEditor({
           dbd: data.rubricD.dbd,
           malaria: data.rubricD.malaria,
         },
-        rubricE: {
-          indonesiaEmergingActive: data.rubricE.indonesiaEmerging.filter(
-            (r) => r.suspek > 0 || r.konfirmasi > 0
-          ),
-          ispaKaltimLastWeek: data.rubricE.ispa.kaltimLastWeekCases,
-          ispaBalikpapanLastWeek: data.rubricE.ispa.balikpapanLastWeekCases,
-          ebsRegions: data.rubricE.ebsKaltim.regions,
-          mbg: data.rubricE.mbg,
-        },
+        rubricE: (() => {
+          const mm = normalizeMigrasiMalaria(data.rubricE);
+          return {
+            indonesiaEmergingActive: data.rubricE.indonesiaEmerging.filter(
+              (r) => r.suspek > 0 || r.konfirmasi > 0
+            ),
+            surveilansAktifMigrasiMalaria: {
+              totalKegiatan: mm.rows.length,
+              totalDiperiksa: mm.rows.reduce((s, r) => s + (Number(r.jumlahDiperiksa) || 0), 0),
+              totalPositif: mm.rows.reduce((s, r) => s + (Number(r.positif) || 0), 0),
+              totalNegatif: mm.rows.reduce((s, r) => s + (Number(r.negatif) || 0), 0),
+            },
+            ebsRegions: data.rubricE.ebsKaltim.regions,
+            mbg: data.rubricE.mbg,
+          };
+        })(),
       };
 
       const generated = await generateAutoConclusions(summary);

@@ -65,7 +65,7 @@ const NAV_ITEMS: Array<{
   { id: "rubricA", label: "A. Alat Angkut", sublabel: "Kapal & Pesawat", icon: Ship },
   { id: "rubricB", label: "B. Pelaku Perjalanan", sublabel: "Orang & SSHP PPLN", icon: Users },
   { id: "rubricCD", label: "C & D. Barang & Lingkungan", sublabel: "Jenazah, Spesimen, Vektor", icon: Bug },
-  { id: "rubricE", label: "E. Penyakit & SKDR", sublabel: "Emerging, ISPA, EBS, MBG", icon: Activity },
+  { id: "rubricE", label: "E. Penyakit & SKDR", sublabel: "Emerging, Malaria, EBS, MBG", icon: Activity },
   { id: "rubricF", label: "F. Kesimpulan & Edukasi", sublabel: "Kesimpulan, Rekomendasi", icon: ClipboardCheck },
 ];
 

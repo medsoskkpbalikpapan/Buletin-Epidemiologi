@@ -47,7 +47,7 @@ export const PAGE_PHOTO_DEFINITIONS: PagePhotoMeta[] = [
   { pageKey: "page7", pageNumber: 7, title: "Survey Vektor DBD", rubricGroup: "D" },
   { pageKey: "page8", pageNumber: 8, title: "Survey Vektor Malaria", rubricGroup: "D" },
   { pageKey: "page9", pageNumber: 9, title: "Situasi Global Emerging", rubricGroup: "E" },
-  { pageKey: "page10", pageNumber: 10, title: "Emerging Indonesia & Tren ISPA", rubricGroup: "E" },
+  { pageKey: "page10", pageNumber: 10, title: "Emerging Indonesia & Migrasi Malaria", rubricGroup: "E" },
   { pageKey: "page11", pageNumber: 11, title: "Event-Based Surveilans Kaltim", rubricGroup: "E" },
   { pageKey: "page12", pageNumber: 12, title: "Surveilans SKDR Wilayah Kerja", rubricGroup: "E" },
   { pageKey: "page13", pageNumber: 13, title: "Pengawasan Program MBG", rubricGroup: "E" },

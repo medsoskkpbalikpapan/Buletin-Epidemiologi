@@ -1,4 +1,9 @@
-import { BulletinData, EnvActivityKey, IspaWeekRow } from "../types/bulletin";
+import {
+  BulletinData,
+  EnvActivityKey,
+  IspaWeekRow,
+  MigrasiMalariaSection,
+} from "../types/bulletin";
 
 export const ENV_ACTIVITY_ORDER: EnvActivityKey[] = [
   "dbd",
@@ -114,6 +119,44 @@ export function normalizeRubricD(rubricD: BulletinData["rubricD"]) {
     lalat: { ...DEFAULT_RUBRIC_D_EXTRA.lalat, ...(rubricD.lalat ?? {}) },
     kecoa: { ...DEFAULT_RUBRIC_D_EXTRA.kecoa, ...(rubricD.kecoa ?? {}) },
     tikus: { ...DEFAULT_RUBRIC_D_EXTRA.tikus, ...(rubricD.tikus ?? {}) },
+  };
+}
+
+export const DEFAULT_MIGRASI_MALARIA: MigrasiMalariaSection = {
+  rows: [
+    {
+      tanggal: "25 – 31 Oktober 2026",
+      lokasi: "Pelabuhan Laut Semayang Balikpapan",
+      sasaran: "Pelaku perjalanan / pekerja dari daerah endemis malaria",
+      jumlahDiperiksa: 0,
+      positif: 0,
+      negatif: 0,
+    },
+  ],
+  narration:
+    "Kegiatan surveilans aktif migrasi malaria dilaksanakan di pintu masuk wilayah kerja BKK Kelas I Balikpapan dengan sasaran pelaku perjalanan dan pekerja yang berasal dari daerah endemis malaria sebagai upaya deteksi dini dan pencegahan penularan kasus impor.",
+};
+
+export function normalizeMigrasiMalaria(
+  rubricE?: Partial<BulletinData["rubricE"]>
+): MigrasiMalariaSection {
+  const raw = rubricE?.migrasiMalaria;
+  if (!raw || !Array.isArray(raw.rows)) {
+    return {
+      rows: DEFAULT_MIGRASI_MALARIA.rows.map((r) => ({ ...r })),
+      narration: DEFAULT_MIGRASI_MALARIA.narration,
+    };
+  }
+  return {
+    rows: raw.rows.map((r) => ({
+      tanggal: String(r?.tanggal ?? ""),
+      lokasi: String(r?.lokasi ?? ""),
+      sasaran: String(r?.sasaran ?? ""),
+      jumlahDiperiksa: Number(r?.jumlahDiperiksa) || 0,
+      positif: Number(r?.positif) || 0,
+      negatif: Number(r?.negatif) || 0,
+    })),
+    narration: typeof raw.narration === "string" ? raw.narration : "",
   };
 }
 
@@ -453,6 +496,10 @@ export const DEFAULT_BULLETIN_DATA: BulletinData = {
     ],
     narrationIndonesia:
       "Berdasarkan pemantauan penyakit infeksi emerging nasional, Mpox masih tercatat memiliki penambahan kasus suspek (26) dan konfirmasi (17) di beberapa kota termasuk Kota Balikpapan, disertai laporan suspek Virus Hanta (8) dan MERS (3).",
+    migrasiMalaria: {
+      rows: DEFAULT_MIGRASI_MALARIA.rows.map((r) => ({ ...r })),
+      narration: DEFAULT_MIGRASI_MALARIA.narration,
+    },
     ispa: {
       kaltimTotal2026: 368085,
       kaltimLastWeekCases: 12273,

@@ -99,6 +99,20 @@ export interface IspaWeekRow {
   suhu: number;
 }
 
+export interface MigrasiMalariaRow {
+  tanggal: string;
+  lokasi: string;
+  sasaran: string;
+  jumlahDiperiksa: number;
+  positif: number;
+  negatif: number;
+}
+
+export interface MigrasiMalariaSection {
+  rows: MigrasiMalariaRow[];
+  narration: string;
+}
+
 export interface EbsRegionRow {
   region: string;
   diseases: string;
@@ -266,7 +280,8 @@ export interface BulletinData {
     narrationGlobal: string;
     indonesiaEmerging: IndonesiaEmergingRow[];
     narrationIndonesia: string;
-    ispa: {
+    migrasiMalaria?: MigrasiMalariaSection;
+    ispa?: {
       kaltimTotal2026: number;
       kaltimLastWeekCases: number;
       kaltimWeekly: IspaWeekRow[];

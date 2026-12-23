@@ -552,7 +552,7 @@ export function BulletinPreviewPart1({
                   items: [
                     ["Situasi Global Penyakit Infeksi Emerging", String(postDStart)],
                     [
-                      "Situasi Penyakit Potensi Wabah di Indonesia & Tren ISPA",
+                      "Situasi Penyakit Emerging Indonesia & Surveilans Migrasi Malaria",
                       String(postDStart + 1),
                     ],
                   ],

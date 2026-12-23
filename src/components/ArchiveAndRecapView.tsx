@@ -126,8 +126,9 @@ export function ArchiveAndRecapView({
         kapalBerangkat:
           rec.summary.kapalDomestikBerangkat + rec.summary.kapalIntlBerangkat,
         pesawatTotal: rec.summary.pesawatIntl + rec.summary.pesawatDomestik,
-        ispaBalikpapan: rec.summary.ispaBalikpapanMingguIni,
-        ispaKaltim: rec.summary.ispaKaltimMingguIni,
+        malariaDiperiksa: rec.summary.malariaDiperiksa ?? 0,
+        malariaPositif: rec.summary.malariaPositif ?? 0,
+        malariaNegatif: rec.summary.malariaNegatif ?? 0,
         jenazah: rec.summary.jenazah,
         spesimen: rec.summary.spesimen,
       })),
@@ -408,15 +409,21 @@ export function ArchiveAndRecapView({
                           </div>
                         </div>
                         <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                          <div className="text-[10px] text-slate-500">ISPA Balikpapan</div>
-                          <div className="font-mono-num font-bold text-sm text-amber-700">
-                            {formatIdNumber(rec.summary.ispaBalikpapanMingguIni)}
+                          <div className="text-[10px] text-slate-500">Malaria Diperiksa</div>
+                          <div className="font-mono-num font-bold text-sm text-[#006652]">
+                            {formatIdNumber(rec.summary.malariaDiperiksa ?? 0)}
                           </div>
                         </div>
                         <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                          <div className="text-[10px] text-slate-500">ISPA Kaltim</div>
-                          <div className="font-mono-num font-bold text-sm text-red-700">
-                            {formatIdNumber(rec.summary.ispaKaltimMingguIni)}
+                          <div className="text-[10px] text-slate-500">Malaria Pos / Neg</div>
+                          <div className="font-mono-num font-bold text-sm">
+                            <span className="text-rose-700">
+                              {formatIdNumber(rec.summary.malariaPositif ?? 0)}
+                            </span>
+                            <span className="text-slate-400"> / </span>
+                            <span className="text-emerald-700">
+                              {formatIdNumber(rec.summary.malariaNegatif ?? 0)}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -632,13 +639,14 @@ export function ArchiveAndRecapView({
                     Jenazah / Spesimen · {recapTotals.vektorAktifCount} survei vektor
                   </div>
                 </div>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                  <div className="text-[10px] font-bold text-amber-800">ISPA BALIKPAPAN / KALTIM</div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
+                  <div className="text-[10px] font-bold text-emerald-800">MIGRASI MALARIA</div>
                   <div className="font-mono-num font-extrabold text-lg text-[#0B2D48] mt-1">
-                    {formatIdNumber(recapTotals.ispaBalikpapanMingguIni)}
+                    {formatIdNumber(recapTotals.malariaDiperiksa)} diperiksa
                   </div>
-                  <div className="text-[10px] text-amber-900">
-                    Kaltim: {formatIdNumber(recapTotals.ispaKaltimMingguIni)} · MBG:{" "}
+                  <div className="text-[10px] text-emerald-900">
+                    Pos: {formatIdNumber(recapTotals.malariaPositif)} · Neg:{" "}
+                    {formatIdNumber(recapTotals.malariaNegatif)} · MBG:{" "}
                     {recapTotals.mbgKeracunan}
                   </div>
                 </div>
@@ -678,28 +686,28 @@ export function ArchiveAndRecapView({
 
                   <div className="border border-slate-200 rounded-xl p-4 bg-white">
                     <div className="font-display font-bold text-xs text-[#0B2D48] mb-2">
-                      Tren Kasus ISPA Mingguan (Kota Balikpapan & Kaltim)
+                      Tren Surveilans Aktif Migrasi Malaria Lintas Minggu
                     </div>
                     <div className="h-56">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={chartData}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                           <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                          <YAxis tick={{ fontSize: 10 }} />
+                          <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                           <Tooltip />
                           <Legend wrapperStyle={{ fontSize: 11 }} />
                           <Line
                             type="monotone"
-                            dataKey="ispaBalikpapan"
-                            name="ISPA Balikpapan"
-                            stroke="#D97706"
+                            dataKey="malariaDiperiksa"
+                            name="Jumlah Diperiksa"
+                            stroke="#008080"
                             strokeWidth={2.5}
                             isAnimationActive={false}
                           />
                           <Line
                             type="monotone"
-                            dataKey="ispaKaltim"
-                            name="ISPA Kaltim"
+                            dataKey="malariaPositif"
+                            name="Positif"
                             stroke="#DC2626"
                             strokeWidth={2.5}
                             isAnimationActive={false}
@@ -726,8 +734,8 @@ export function ArchiveAndRecapView({
                       <th className="px-2.5 py-2 text-right">Jenazah</th>
                       <th className="px-2.5 py-2 text-right">Spesimen</th>
                       <th className="px-2.5 py-2 text-right">Vektor</th>
-                      <th className="px-2.5 py-2 text-right">ISPA BPN</th>
-                      <th className="px-2.5 py-2 text-right">ISPA Kaltim</th>
+                      <th className="px-2.5 py-2 text-right">Malaria (Periksa)</th>
+                      <th className="px-2.5 py-2 text-right">Pos / Neg</th>
                       <th className="px-2.5 py-2 text-right">MBG</th>
                     </tr>
                   </thead>
@@ -773,10 +781,16 @@ export function ArchiveAndRecapView({
                           {rec.summary.vektorAktifCount}
                         </td>
                         <td className="px-2.5 py-2 text-right font-mono-num">
-                          {formatIdNumber(rec.summary.ispaBalikpapanMingguIni)}
+                          {formatIdNumber(rec.summary.malariaDiperiksa ?? 0)}
                         </td>
-                        <td className="px-2.5 py-2 text-right font-mono-num">
-                          {formatIdNumber(rec.summary.ispaKaltimMingguIni)}
+                        <td className="px-2.5 py-2 text-right font-mono-num whitespace-nowrap">
+                          <span className="text-rose-700 font-semibold">
+                            {formatIdNumber(rec.summary.malariaPositif ?? 0)}
+                          </span>
+                          <span className="text-slate-400"> / </span>
+                          <span className="text-emerald-700 font-semibold">
+                            {formatIdNumber(rec.summary.malariaNegatif ?? 0)}
+                          </span>
                         </td>
                         <td className="px-2.5 py-2 text-right font-mono-num">
                           {formatIdNumber(rec.summary.mbgKeracunan)}
@@ -819,10 +833,16 @@ export function ArchiveAndRecapView({
                         {formatIdNumber(recapTotals.vektorAktifCount)}
                       </td>
                       <td className="px-2.5 py-2.5 text-right font-mono-num">
-                        {formatIdNumber(recapTotals.ispaBalikpapanMingguIni)}
+                        {formatIdNumber(recapTotals.malariaDiperiksa)}
                       </td>
-                      <td className="px-2.5 py-2.5 text-right font-mono-num">
-                        {formatIdNumber(recapTotals.ispaKaltimMingguIni)}
+                      <td className="px-2.5 py-2.5 text-right font-mono-num whitespace-nowrap">
+                        <span className="text-rose-700">
+                          {formatIdNumber(recapTotals.malariaPositif)}
+                        </span>
+                        <span className="text-slate-400"> / </span>
+                        <span className="text-emerald-700">
+                          {formatIdNumber(recapTotals.malariaNegatif)}
+                        </span>
                       </td>
                       <td className="px-2.5 py-2.5 text-right font-mono-num">
                         {formatIdNumber(recapTotals.mbgKeracunan)}

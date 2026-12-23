@@ -13,7 +13,7 @@ import {
   where,
 } from "firebase/firestore";
 import { BulletinData } from "../types/bulletin";
-import { normalizeRubricD } from "../data/defaultBulletin";
+import { normalizeMigrasiMalaria, normalizeRubricD } from "../data/defaultBulletin";
 import { db, handleFirestoreError, OperationType } from "../firebase";
 
 const LOCAL_ARCHIVE_KEY = "epibulletin_bkk_archive_v1";
@@ -32,6 +32,10 @@ export interface BulletinSummary {
   vektorAktifCount: number;
   ispaKaltimMingguIni: number;
   ispaBalikpapanMingguIni: number;
+  malariaKegiatan?: number;
+  malariaDiperiksa?: number;
+  malariaPositif?: number;
+  malariaNegatif?: number;
   mbgKeracunan: number;
 }
 
@@ -77,6 +81,14 @@ export function computeBulletinSummary(data: BulletinData): BulletinSummary {
     0
   );
   const normD = normalizeRubricD(data.rubricD);
+  const mm = normalizeMigrasiMalaria(data.rubricE);
+  const malariaKegiatan = mm.rows.length;
+  const malariaDiperiksa = mm.rows.reduce(
+    (sum, r) => sum + safeNum(r.jumlahDiperiksa),
+    0
+  );
+  const malariaPositif = mm.rows.reduce((sum, r) => sum + safeNum(r.positif), 0);
+  const malariaNegatif = mm.rows.reduce((sum, r) => sum + safeNum(r.negatif), 0);
 
   return {
     kapalIntlDatang: safeNum(data.rubricA.shipArrival.totalInternational),
@@ -89,8 +101,12 @@ export function computeBulletinSummary(data: BulletinData): BulletinSummary {
     jenazah: safeNum(data.rubricC.corpsePermit.totalServices),
     spesimen: safeNum(data.rubricC.specimen.totalRequests),
     vektorAktifCount: normD.activeActivities.length,
-    ispaKaltimMingguIni: safeNum(data.rubricE.ispa.kaltimLastWeekCases),
-    ispaBalikpapanMingguIni: safeNum(data.rubricE.ispa.balikpapanLastWeekCases),
+    ispaKaltimMingguIni: safeNum(data.rubricE.ispa?.kaltimLastWeekCases),
+    ispaBalikpapanMingguIni: safeNum(data.rubricE.ispa?.balikpapanLastWeekCases),
+    malariaKegiatan,
+    malariaDiperiksa,
+    malariaPositif,
+    malariaNegatif,
     mbgKeracunan: safeNum(data.rubricE.mbg.kasusKeracunan),
   };
 }
@@ -450,6 +466,14 @@ export function computeRecapTotals(records: ArchivedBulletinRecord[]) {
       ispaBalikpapanMingguIni:
         acc.ispaBalikpapanMingguIni +
         safeNum(rec.summary.ispaBalikpapanMingguIni),
+      malariaKegiatan:
+        acc.malariaKegiatan + safeNum(rec.summary.malariaKegiatan),
+      malariaDiperiksa:
+        acc.malariaDiperiksa + safeNum(rec.summary.malariaDiperiksa),
+      malariaPositif:
+        acc.malariaPositif + safeNum(rec.summary.malariaPositif),
+      malariaNegatif:
+        acc.malariaNegatif + safeNum(rec.summary.malariaNegatif),
       mbgKeracunan: acc.mbgKeracunan + safeNum(rec.summary.mbgKeracunan),
     }),
     {
@@ -466,6 +490,10 @@ export function computeRecapTotals(records: ArchivedBulletinRecord[]) {
       vektorAktifCount: 0,
       ispaKaltimMingguIni: 0,
       ispaBalikpapanMingguIni: 0,
+      malariaKegiatan: 0,
+      malariaDiperiksa: 0,
+      malariaPositif: 0,
+      malariaNegatif: 0,
       mbgKeracunan: 0,
     }
   );
@@ -501,8 +529,9 @@ export function downloadRecapCsv(
     "Izin Angkut Jenazah",
     "Permohonan Spesimen",
     "Survei Vektor Aktif",
-    "ISPA Kaltim (Minggu)",
-    "ISPA Balikpapan (Minggu)",
+    "Malaria Diperiksa",
+    "Malaria Positif",
+    "Malaria Negatif",
     "Kasus Keracunan MBG",
   ];
 
@@ -520,8 +549,9 @@ export function downloadRecapCsv(
     rec.summary.jenazah,
     rec.summary.spesimen,
     rec.summary.vektorAktifCount,
-    rec.summary.ispaKaltimMingguIni,
-    rec.summary.ispaBalikpapanMingguIni,
+    safeNum(rec.summary.malariaDiperiksa),
+    safeNum(rec.summary.malariaPositif),
+    safeNum(rec.summary.malariaNegatif),
     rec.summary.mbgKeracunan,
   ]);
 
@@ -539,8 +569,9 @@ export function downloadRecapCsv(
     totals.jenazah,
     totals.spesimen,
     totals.vektorAktifCount,
-    totals.ispaKaltimMingguIni,
-    totals.ispaBalikpapanMingguIni,
+    totals.malariaDiperiksa,
+    totals.malariaPositif,
+    totals.malariaNegatif,
     totals.mbgKeracunan,
   ]);
 
