@@ -13,8 +13,23 @@
   body {
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     color: #0f172a;
-    background-color: #f8fafc;
+    background-color: #f0fdfa;
   }
+}
+
+/* Bright, fresh dashboard workspace backdrop (screen only) */
+.dashboard-bg {
+  background-color: #eefbf9;
+  background-image:
+    radial-gradient(at 8% 6%, rgba(94, 234, 212, 0.38) 0px, transparent 48%),
+    radial-gradient(at 92% 4%, rgba(125, 211, 252, 0.38) 0px, transparent 46%),
+    radial-gradient(at 84% 92%, rgba(253, 230, 138, 0.28) 0px, transparent 48%),
+    radial-gradient(at 14% 88%, rgba(167, 243, 208, 0.32) 0px, transparent 50%),
+    linear-gradient(155deg, #ecfdf5 0%, #f0f9ff 48%, #fefce8 100%);
+  background-attachment: fixed;
+}
+
+@layer base {
 
   h1, h2, h3, h4, .font-display {
     font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -86,8 +101,10 @@
   }
 
   html,
-  body {
+  body,
+  .dashboard-bg {
     background: #ffffff !important;
+    background-image: none !important;
     margin: 0 !important;
     padding: 0 !important;
     -webkit-print-color-adjust: exact !important;

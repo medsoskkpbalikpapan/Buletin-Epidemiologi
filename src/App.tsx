@@ -417,7 +417,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col dashboard-bg">
       {mapsQuotaExceeded && (
         <div className="no-print bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -436,7 +436,9 @@ export default function App() {
       )}
 
       {/* Top Navigation Bar (3-zone contract, hidden on print) */}
-      <header className="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <header className="no-print sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-teal-100/90 shadow-xs">
+        <div className="h-1 w-full bg-gradient-to-r from-[#008080] via-[#22C55E] to-[#F59E0B]" />
+        <div className="px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
         {/* Zone 1: Official Logos & SI-BEKANTAN Wordmark */}
         <div className="flex items-center gap-2.5 shrink-0">
           <img
@@ -556,6 +558,7 @@ export default function App() {
             Cetak / Simpan PDF
           </button>
         </div>
+        </div>
       </header>
 
       {/* Subtle Toast */}
@@ -571,28 +574,28 @@ export default function App() {
           {/* Sidebar */}
           <aside className="lg:w-[265px] shrink-0 space-y-4">
             {/* Animated Visual Trio Card */}
-            <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+            <div className="bg-white/95 backdrop-blur-xs border border-teal-100/90 shadow-xs rounded-xl p-3 space-y-2">
               <div className="text-[11px] font-bold text-[#0B2D48] tracking-wide">
                 SURVEILANS PINTU MASUK
               </div>
               <div className="grid grid-cols-3 gap-1.5">
-                <div className="rounded-lg overflow-hidden border border-slate-100 bg-teal-50/40 p-0.5 flex flex-col items-center">
+                <div className="rounded-lg overflow-hidden border border-teal-100 bg-teal-50/60 p-0.5 flex flex-col items-center">
                   <MaritimeShipBannerSvg theme={data.meta.theme} className="w-full h-11" />
                   <span className="text-[9.5px] font-semibold text-[#0B2D48] pb-0.5">Kapal</span>
                 </div>
-                <div className="rounded-lg overflow-hidden border border-slate-100 bg-sky-50/40 p-0.5 flex flex-col items-center">
+                <div className="rounded-lg overflow-hidden border border-sky-100 bg-sky-50/60 p-0.5 flex flex-col items-center">
                   <AviationPlaneBannerSvg theme={data.meta.theme} className="w-full h-11" />
                   <span className="text-[9.5px] font-semibold text-[#0B2D48] pb-0.5">Pesawat</span>
                 </div>
-                <div className="rounded-lg overflow-hidden border border-slate-100 bg-emerald-50/40 p-0.5 flex flex-col items-center">
+                <div className="rounded-lg overflow-hidden border border-emerald-100 bg-emerald-50/60 p-0.5 flex flex-col items-center">
                   <LabExaminationBannerSvg theme={data.meta.theme} className="w-full h-11" />
                   <span className="text-[9.5px] font-semibold text-[#0B2D48] pb-0.5">Lab</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-              <div className="text-xs font-semibold text-slate-500 px-2 pb-2">
+            <div className="bg-white/95 backdrop-blur-xs border border-teal-100/90 shadow-xs rounded-xl p-4 space-y-1">
+              <div className="text-xs font-semibold text-[#006652] px-2 pb-2">
                 Edisi: Minggu {data.meta.weekNumber} · {data.meta.dateRange}
               </div>
               {NAV_ITEMS.map((item) => {
@@ -603,27 +606,33 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveSection(item.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg flex items-start gap-3 transition-colors cursor-pointer ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg flex items-start gap-3 transition-all cursor-pointer ${
                       active
-                        ? "bg-teal-50 text-[#008080] font-semibold"
-                        : "text-slate-700 hover:bg-slate-50"
+                        ? "bg-gradient-to-r from-[#008080] to-[#0D9488] text-white shadow-xs font-semibold"
+                        : "text-slate-700 hover:bg-teal-50/70"
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 mt-0.5 shrink-0 ${
-                        active ? "text-[#008080]" : "text-slate-400"
+                        active ? "text-white" : "text-[#008080]/75"
                       }`}
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{item.label}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{item.sublabel}</div>
+                      <div
+                        className={`text-[11px] truncate ${
+                          active ? "text-teal-50" : "text-slate-500"
+                        }`}
+                      >
+                        {item.sublabel}
+                      </div>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+            <div className="bg-white/95 backdrop-blur-xs border border-teal-100/90 shadow-xs rounded-xl p-4 space-y-2.5">
               <div className="text-xs font-semibold text-[#0B2D48]">
                 Arsip & Cadangan Data
               </div>
