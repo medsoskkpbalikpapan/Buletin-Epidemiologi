@@ -24,10 +24,12 @@ export function NarrationBox({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
 
   const handleGenerate = async () => {
     setLoading(true);
     setError(null);
+    setUpdated(false);
     try {
       const narration = await generateEpidemiologyNarration({
         sectionTitle,
@@ -37,6 +39,8 @@ export function NarrationBox({
         existingNote: value,
       });
       onChange(narration);
+      setUpdated(true);
+      setTimeout(() => setUpdated(false), 3000);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Gagal menghasilkan narasi.");
     } finally {
@@ -69,6 +73,12 @@ export function NarrationBox({
         className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#008080]/30 focus:border-[#008080]"
         placeholder="Tulis narasi analisis atau klik tombol AI di kanan atas..."
       />
+      {updated && !error && (
+        <p className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
+          <Check className="w-3.5 h-3.5" />
+          Narasi berhasil diperbarui dari data terbaru.
+        </p>
+      )}
       {error && (
         <p className="text-xs text-red-600 font-medium">{error}</p>
       )}
